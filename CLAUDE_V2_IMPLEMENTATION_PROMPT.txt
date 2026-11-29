@@ -1,0 +1,44 @@
+MEDSWIPE V2 — IMPLEMENT NON-BANK FEATURES ONLY
+
+Work in repository khairulmifta/medswipe-android on branch:
+feature/medswipe-v2-ui-progress-media
+
+The user explicitly deferred question-bank updates while four parallel workers verify additional questions. Do not update, regenerate, renumber, append, deduplicate, or edit:
+- data/question-bank/questions_verified_344.json
+- data/question-bank/questions_staging_223.json
+- data/master_question_bank_803.xlsx
+- question IDs, question text, options, answer keys, explanations, or media-to-question mappings.
+
+First read:
+- docs/MedSwipe_Guideline_Pembuatan_Aplikasi.docx
+- docs/MedSwipe_V2_UI_PROGRESS_MEDIA_SPEC.md
+- CLAUDE_IMPLEMENTATION_PROMPT.txt
+- README_MEDSWIPE.md
+
+IMPORTANT SOURCE CHECK:
+The repository currently appears to contain documentation and data but not the Android source project (no app/ source tree, Gradle wrapper/build scripts, or CI workflow). Inspect all branches and repository contents first. The user also supplied app-debug.apk in the chat, but an APK is not editable source code. If no Android source is available, do not attempt to reverse-engineer or claim implementation. Report the exact blocker and request/locate the source project. Do not create a disconnected second app.
+
+If source code is available, implement all non-question-bank items in the V2 specification:
+1. Justified question/explanation text; left-aligned options.
+2. Optional keyword bolding support with an optional highlight_terms property, without modifying current JSON.
+3. Proper structured table rendering and safe fallback for old content.
+4. Optional clinical_data display that never invents values/ranges.
+5. Image role/display phase support, but do not guess or change current manifest records until separately audited.
+6. Previous-question arrow in top bar; preserve state and session order.
+7. Wider SELESAI/LANJUT bottom actions with correct Material 3/System UI insets.
+8. Persistent distinct-question progress by category and subcategory using Room, surviving force-close/restart.
+9. Consistent single-color outline category icons, preferably Lucide; no emoji.
+10. Safe external reference links below explanations.
+
+Do not expand scope into bank question updates. Keep current 344 verified and 223 staging behavior unchanged. Staging must never be graded or counted as normal quiz progress.
+
+Use safe Room migrations, preserve attempt history and progress, and keep imports idempotent. Add tests for all acceptance conditions in docs/MedSwipe_V2_UI_PROGRESS_MEDIA_SPEC.md.
+
+When done, open a PR; do not merge it automatically. Report:
+- changed files
+- database migrations
+- tests/lint results
+- Gradle build result
+- any issue requiring the user's input
+
+Never claim an APK was built unless assembleDebug actually passed.
