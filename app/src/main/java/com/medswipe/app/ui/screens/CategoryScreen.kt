@@ -2,6 +2,10 @@ package com.medswipe.app.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,6 +14,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -23,6 +28,7 @@ import androidx.lifecycle.viewModelScope
 import com.medswipe.app.data.db.QuizSessionEntity
 import com.medswipe.app.data.repo.CategoryOption
 import com.medswipe.app.data.repo.QuizRepository
+import com.medswipe.app.ui.components.CategoryGlyph
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -42,7 +48,11 @@ class CategoryViewModel(private val repo: QuizRepository) : ViewModel() {
     val state: StateFlow<CategoryUiState> = _state.asStateFlow()
 
     init {
-        viewModelScope.launch { _state.update { it.copy(loading = false, options = repo.categoryOptions()) } }
+        viewModelScope.launch {
+            repo.observeCategoryOptions().collect { options ->
+                _state.update { it.copy(loading = false, options = options) }
+            }
+        }
     }
 
     fun choose(option: CategoryOption, onSession: (Long) -> Unit) {
@@ -87,13 +97,37 @@ fun CategoryScreen(vm: CategoryViewModel, onBack: () -> Unit, onSession: (Long) 
         ) {
             state.error?.let { err -> item { Text(err, color = MaterialTheme.colorScheme.error) } }
             items(state.options, key = { it.code ?: "ALL" }) { option ->
-                Card(onClick = { vm.choose(option, onSession) }, modifier = Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(16.dp)) {
-                        Text(option.name, style = MaterialTheme.typography.titleMedium)
-                        Text(
-                            if (option.code == null) "${option.questionCount} soal dari seluruh kategori" else "${option.questionCount} soal",
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
+                val completed = option.isComplete
+                Card(
+                    onClick = { vm.choose(option, onSession) },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(
+                        containerColor = if (completed) Color(0xFFE3F2E8) else MaterialTheme.colorScheme.surface,
+                        contentColor = if (completed) Color(0xFF174D2B) else MaterialTheme.colorScheme.onSurface,
+                    ),
+                ) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        CategoryGlyph(option.code ?: "OTHER", Modifier.size(32.dp))
+                        Column(Modifier.weight(1f).padding(start = 14.dp)) {
+                            Text(option.name, style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                if (option.code == null) "${option.questionCount} soal dari seluruh kategori" else "${option.questionCount} soal",
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                            if (option.answeredCount > 0) {
+                                Text(
+                                    "${option.answeredCount}/${option.questionCount}",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = if (completed) Color(0xFF176B38) else MaterialTheme.colorScheme.primary,
+                                )
+                            }
+                        }
+                        if (completed) {
+                            Text("Selesai", style = MaterialTheme.typography.labelMedium, color = Color(0xFF176B38))
+                        }
                     }
                 }
             }
