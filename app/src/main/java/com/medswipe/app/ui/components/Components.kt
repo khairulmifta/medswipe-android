@@ -4,12 +4,16 @@ import android.content.Context
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -23,6 +27,8 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Dialog
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
@@ -41,12 +47,14 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.medswipe.app.data.db.AnswerStatus
 import com.medswipe.app.data.db.QuestionMediaEntity
+import com.medswipe.app.data.db.MediaDisplayPhase
 import com.medswipe.app.data.db.SessionQuestionEntity
 import com.medswipe.app.ui.theme.LocalFeedbackColors
 import kotlinx.coroutines.Dispatchers
@@ -164,13 +172,27 @@ fun QuestionMapGrid(items: List<SessionQuestionEntity>, currentPosition: Int?, o
 
 private data class Quad(val a: Color, val b: Color, val c: String, val d: String)
 
-/** Renders question media from APK assets; shows a notice instead of crashing if missing. */
+/**
+ * Shows only media explicitly audited for the current answer phase.
+ * Unknown/unclassified assets stay hidden instead of leaking a possible answer image.
+ */
 @Composable
-fun QuestionMediaView(media: List<QuestionMediaEntity>, modifier: Modifier = Modifier) {
-    if (media.isEmpty()) return
+fun QuestionMediaView(
+    media: List<QuestionMediaEntity>,
+    displayPhase: String,
+    modifier: Modifier = Modifier,
+) {
+    val visibleMedia = media.filter {
+        it.displayPhase == MediaDisplayPhase.BOTH || it.displayPhase == displayPhase
+    }
+    if (visibleMedia.isEmpty()) return
+
+    val context = LocalContext.current
+    var enlarged by remember { mutableStateOf<ImageBitmap?>(null) }
+    var enlargedDescription by remember { mutableStateOf("") }
+
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        media.forEach { m ->
-            val context = LocalContext.current
+        visibleMedia.forEach { m ->
             var bitmap by remember(m.assetPath) { mutableStateOf<ImageBitmap?>(null) }
             LaunchedEffect(m.assetPath) {
                 bitmap = withContext(Dispatchers.IO) { loadAssetBitmap(context, m.assetPath) }
@@ -181,10 +203,45 @@ fun QuestionMediaView(media: List<QuestionMediaEntity>, modifier: Modifier = Mod
                     bitmap = image,
                     contentDescription = m.description ?: "Gambar soal ${m.mediaRef}",
                     contentScale = ContentScale.FillWidth,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            enlarged = image
+                            enlargedDescription = m.description ?: "Gambar soal ${m.mediaRef}"
+                        },
                 )
+                Text("Ketuk gambar untuk memperbesar", style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else if (!m.available) {
                 Text("Gambar ${m.filename} tidak tersedia.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+            }
+        }
+    }
+
+    enlarged?.let { image ->
+        Dialog(
+            onDismissRequest = { enlarged = null },
+            properties = DialogProperties(usePlatformDefaultWidth = false),
+        ) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(Color.Black)
+                    .clickable { enlarged = null },
+                contentAlignment = Alignment.Center,
+            ) {
+                Image(
+                    bitmap = image,
+                    contentDescription = enlargedDescription,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Text(
+                    "Ketuk untuk menutup",
+                    color = Color.White,
+                    style = MaterialTheme.typography.labelMedium,
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(24.dp),
+                )
             }
         }
     }
