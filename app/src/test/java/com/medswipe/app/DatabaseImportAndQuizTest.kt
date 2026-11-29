@@ -53,7 +53,7 @@ class DatabaseImportAndQuizTest {
 
     @Test fun importCountsAndIdempotency() = runBlocking<Unit> {
         val first = importOk()
-        assertEquals(344, first.verifiedPlayable)
+        assertEquals(343, first.verifiedPlayable)
         assertEquals(223, first.staging)
         assertFalse(first.skipped)
 
@@ -62,8 +62,12 @@ class DatabaseImportAndQuizTest {
         val forced = importOk(force = true)
         assertFalse(forced.skipped)
         assertEquals(344 + 223, db.questionDao().countAll())
-        assertEquals(344, db.questionDao().countPlayable())
+        assertEquals(343, db.questionDao().countPlayable())
         assertEquals(223, db.questionDao().countStaging())
+        // IPD-000536 references an image whose content does not match its filename;
+        // it stays in the master bank but remains unavailable until its media role is audited.
+        assertFalse(db.questionDao().byId("IPD-000536")!!.isPlayable)
+        assertTrue(db.questionDao().byId("IPD-000492")!!.isPlayable)
     }
 
     @Test fun stagingStoredWithoutKeys() = runBlocking<Unit> {
@@ -86,7 +90,7 @@ class DatabaseImportAndQuizTest {
         importOk()
         val sessionId = repo.startNormalSession(null)
         val order = repo.sessionOrder(sessionId)
-        assertEquals(344, order.size)
+        assertEquals(343, order.size)
         val stagingIds = db.questionDao().allStaging().map { it.id }.toSet()
         assertTrue(order.none { it in stagingIds })
 
@@ -183,7 +187,7 @@ class DatabaseImportAndQuizTest {
 
         val r = QuestionBankImporter(db, AssetBankSource(assets)).importIfNeeded()
         assertTrue(r.toString(), r is ImportResult.Success)
-        assertEquals(344, (r as ImportResult.Success).verifiedPlayable)
+        assertEquals(343, (r as ImportResult.Success).verifiedPlayable)
 
         // Every media row the importer stored can actually be opened from assets.
         val withMedia = db.questionDao().byId("IPD-000492")!!
