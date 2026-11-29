@@ -96,12 +96,65 @@ def main(data_dir: str) -> int:
     if manifest != refs:
         errors.append(f"media_manifest.csv does not match JSON media refs: {sorted(manifest ^ refs)[:10]}")
 
+    errors.extend(validate_media_roles(data_dir, banks))
+
     counts = {k: len(v["questions"]) for k, v in banks.items()}
     print(f"verified={counts['verified']} staging={counts['staging']} media_files={len(media_files)} media_refs={len(refs)}")
     for err in errors:
         print("ERROR", err)
     print("RESULT:", "VALID" if not errors else f"{len(errors)} error(s)")
     return 0 if not errors else 1
+
+
+ROLE_PHASE = {
+    "QUESTION_STIMULUS": "BEFORE_ANSWER",
+    "OPTION_SUPPORT": "BEFORE_ANSWER",
+    "ANSWER_EXPLANATION": "AFTER_ANSWER",
+    "REFERENCE": "AFTER_ANSWER",
+}
+
+
+def validate_media_roles(data_dir, banks):
+    """media_roles.json: every entry must match a JSON media item exactly (id + media_ref + filename)
+    and use an allowed role/phase pair. Unmapped or UNCLASSIFIED media is reported, not an error:
+    the app hides it and keeps a question with such required media out of quiz mode."""
+    path = os.path.join(data_dir, "media_roles.json")
+    if not os.path.exists(path):
+        print("WARN media_roles.json missing: all media hidden in quiz mode")
+        return []
+    errors = []
+    try:
+        with open(path, encoding="utf-8") as fh:
+            mappings = json.load(fh).get("mappings", [])
+    except (OSError, json.JSONDecodeError) as exc:
+        return [f"media_roles.json unreadable: {exc}"]
+    media = {}
+    for kind, bank in banks.items():
+        for q in bank.get("questions", []):
+            for m in q.get("media") or []:
+                media[(q["id"], m.get("media_ref"), m.get("filename"))] = (kind, bool(m.get("required")))
+    seen = set()
+    for e in mappings:
+        key = (e.get("question_id"), e.get("media_ref"), e.get("filename"))
+        if key in seen:
+            errors.append(f"media_roles: duplicate entry {key}")
+        seen.add(key)
+        if key not in media:
+            errors.append(f"media_roles: {key} does not match any question media exactly")
+        role, phase = e.get("role"), e.get("display_phase")
+        if role == "UNCLASSIFIED":
+            if phase != "HIDDEN_UNTIL_CLASSIFIED":
+                errors.append(f"media_roles: {key} UNCLASSIFIED must be HIDDEN_UNTIL_CLASSIFIED")
+        elif ROLE_PHASE.get(role) != phase:
+            errors.append(f"media_roles: {key} has invalid role/phase {role}/{phase}")
+    hidden = [k for k in media if k not in seen or next(
+        (e for e in mappings if (e.get("question_id"), e.get("media_ref"), e.get("filename")) == k and
+         e.get("verified_role") is True and ROLE_PHASE.get(e.get("role")) == e.get("display_phase")), None) is None]
+    for k in sorted(hidden):
+        kind, required = media[k]
+        note = " (required: question not playable)" if required and kind == "verified" else ""
+        print(f"INFO media hidden until classified: {k[0]} {k[1]}{note}")
+    return errors
 
 
 if __name__ == "__main__":

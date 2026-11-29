@@ -9,6 +9,7 @@ import com.medswipe.app.data.db.QuestionEntity
 import com.medswipe.app.data.db.QuestionMediaEntity
 import com.medswipe.app.data.db.MediaRole
 import com.medswipe.app.data.db.MediaDisplayPhase
+import com.medswipe.app.data.content.ContentRules
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
@@ -45,8 +46,12 @@ private data class MediaRoleEntry(
     val filename: String? = null,
     val role: String,
     @SerialName("display_phase") val displayPhase: String,
+    @SerialName("verified_role") val verifiedRole: Boolean = false,
     @SerialName("evidence") val evidence: String? = null,
-)
+) {
+    /** Usable only if explicitly audited and the role/phase pair is one of the allowed combinations. */
+    val isAudited: Boolean get() = verifiedRole && ContentRules.isConsistent(role, displayPhase)
+}
 
 sealed interface ImportResult {
     data class Success(val verifiedPlayable: Int, val staging: Int, val skipped: Boolean) : ImportResult
@@ -115,11 +120,10 @@ class QuestionBankImporter(
                     sourcePage = m.sourcePage,
                     description = m.description,
                     sortOrder = i,
-                    role = roles[mediaRoleKey(q.id, m.mediaRef, m.filename)]?.role
-                        ?.takeIf { it in setOf(MediaRole.QUESTION_STIMULUS, MediaRole.OPTION_SUPPORT, MediaRole.ANSWER_EXPLANATION, MediaRole.REFERENCE) }
+                    // Exact question_id + media_ref + filename match only; never inferred from names.
+                    role = roles[mediaRoleKey(q.id, m.mediaRef, m.filename)]?.takeIf { it.isAudited }?.role
                         ?: MediaRole.UNCLASSIFIED,
-                    displayPhase = roles[mediaRoleKey(q.id, m.mediaRef, m.filename)]?.displayPhase
-                        ?.takeIf { it in setOf(MediaDisplayPhase.BEFORE_ANSWER, MediaDisplayPhase.AFTER_ANSWER, MediaDisplayPhase.BOTH) }
+                    displayPhase = roles[mediaRoleKey(q.id, m.mediaRef, m.filename)]?.takeIf { it.isAudited }?.displayPhase
                         ?: MediaDisplayPhase.HIDDEN_UNTIL_CLASSIFIED,
                 )
             }
@@ -186,17 +190,7 @@ class QuestionBankImporter(
         question: BankQuestion,
         mediaRoles: Map<String, MediaRoleEntry>,
     ): Boolean = question.media.filter { it.required }.all { media ->
-        val role = mediaRoles[mediaRoleKey(question.id, media.mediaRef, media.filename)] ?: return@all false
-        role.role in setOf(
-            MediaRole.QUESTION_STIMULUS,
-            MediaRole.OPTION_SUPPORT,
-            MediaRole.ANSWER_EXPLANATION,
-            MediaRole.REFERENCE,
-        ) && role.displayPhase in setOf(
-            MediaDisplayPhase.BEFORE_ANSWER,
-            MediaDisplayPhase.AFTER_ANSWER,
-            MediaDisplayPhase.BOTH,
-        )
+        mediaRoles[mediaRoleKey(question.id, media.mediaRef, media.filename)]?.isAudited == true
     }
 
     companion object {
