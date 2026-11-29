@@ -29,8 +29,11 @@ import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -168,8 +171,9 @@ fun QuestionMediaView(media: List<QuestionMediaEntity>, modifier: Modifier = Mod
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         media.forEach { m ->
             val context = LocalContext.current
-            val bitmap by produceState<ImageBitmap?>(initialValue = null, m.assetPath) {
-                value = withContext(Dispatchers.IO) { loadAssetBitmap(context, m.assetPath) }
+            var bitmap by remember(m.assetPath) { mutableStateOf<ImageBitmap?>(null) }
+            LaunchedEffect(m.assetPath) {
+                bitmap = withContext(Dispatchers.IO) { loadAssetBitmap(context, m.assetPath) }
             }
             val image = bitmap
             if (image != null) {
