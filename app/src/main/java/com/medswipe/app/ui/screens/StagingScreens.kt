@@ -34,6 +34,8 @@ import com.medswipe.app.ui.components.InfoCard
 import com.medswipe.app.ui.components.OptionCard
 import com.medswipe.app.ui.components.OptionVisual
 import com.medswipe.app.ui.components.QuestionMediaView
+import com.medswipe.app.ui.components.RichTextContent
+import com.medswipe.app.data.db.MediaDisplayPhase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -165,8 +167,9 @@ fun StagingPreviewScreen(vm: StagingPreviewViewModel, onBack: () -> Unit) {
             } else if (cq != null) {
                 val q = cq.question
                 Text("${q.id} · ${VerificationStatus.label(q.verificationStatus)}", style = MaterialTheme.typography.labelLarge)
-                Text(q.stem, style = MaterialTheme.typography.bodyLarge)
-                QuestionMediaView(cq.media)
+                RichTextContent(q.stem, style = MaterialTheme.typography.bodyLarge)
+                // Staging is never answered here, so only audited question-phase media is shown.
+                QuestionMediaView(cq.media, displayPhase = MediaDisplayPhase.BEFORE_ANSWER, showHiddenNotice = true)
                 OPTION_KEYS.forEach { key ->
                     OptionCard(
                         key = key,

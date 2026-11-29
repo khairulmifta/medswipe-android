@@ -31,7 +31,7 @@ abstract class MedSwipeDatabase : RoomDatabase() {
          * v1 -> v2 only adds nullable-by-default metadata columns. Existing questions,
          * sessions and attempts are preserved; no destructive migration is allowed.
          */
-        private val MIGRATION_1_2 = object : Migration(1, 2) {
+        val MIGRATION_1_2 = object : Migration(1, 2) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE questions ADD COLUMN highlightTermsJson TEXT NOT NULL DEFAULT '[]'")
                 db.execSQL("ALTER TABLE questions ADD COLUMN contentBlocksJson TEXT NOT NULL DEFAULT '[]'")
@@ -41,9 +41,12 @@ abstract class MedSwipeDatabase : RoomDatabase() {
             }
         }
 
+        /** Every migration, in order. Never add fallbackToDestructiveMigration: history must survive. */
+        val ALL_MIGRATIONS = arrayOf<Migration>(MIGRATION_1_2)
+
         fun create(context: Context): MedSwipeDatabase =
             Room.databaseBuilder(context, MedSwipeDatabase::class.java, "medswipe.db")
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(*ALL_MIGRATIONS)
                 .build()
     }
 }

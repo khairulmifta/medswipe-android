@@ -62,6 +62,7 @@ data class BankContentBlock(
     val headers: List<String> = emptyList(),
     val rows: List<List<String>> = emptyList(),
     @SerialName("media_ref") val mediaRef: String? = null,
+    @SerialName("display_phase") val displayPhase: String? = null,
 )
 
 @Serializable
@@ -93,5 +94,5 @@ object BankJson {
     fun parse(text: String): BankFile = json.decodeFromString(BankFile.serializer(), text)
 }
 
-const val VERIFIED_BANK_PATH = "question-bank/questions_verified_344.json"
+const val VERIFIED_BANK_PATH = "question-bank/questions_verified.json"
 const val STAGING_BANK_PATH = "question-bank/questions_staging_223.json"

@@ -1,5 +1,6 @@
 package com.medswipe.app.ui.components
 
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
@@ -12,71 +13,44 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.text.style.TextAlign
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
+import com.medswipe.app.data.content.ContentRules
 
-private data class ReferenceItem(
-    val title: String,
-    val organization: String?,
-    val year: String?,
-    val url: String?,
-)
-
+/**
+ * Citation title, organization/author and year below the explanation. "Buka Referensi" appears only
+ * for validated http/https URLs and hands off to an external browser; the app itself stays offline.
+ */
 @Composable
 fun ReferenceLinks(referencesJson: String) {
-    val refs = remember(referencesJson) {
-        runCatching {
-            val array = Json.parseToJsonElement(referencesJson) as? JsonArray ?: JsonArray(emptyList())
-            array.mapNotNull { element ->
-                val obj = element as? JsonObject ?: return@mapNotNull null
-                fun value(key: String): String? = obj[key]?.jsonPrimitive?.contentOrNull
-                val title = value("title")?.takeIf(String::isNotBlank) ?: return@mapNotNull null
-                ReferenceItem(
-                    title = title,
-                    organization = value("organization_or_author"),
-                    year = value("year"),
-                    url = value("url")?.takeIf(::isSafeWebUrl),
-                )
-            }
-        }.getOrDefault(emptyList())
-    }
+    val refs = remember(referencesJson) { ContentRules.parseReferences(referencesJson) }
     if (refs.isEmpty()) return
     val context = LocalContext.current
-
     Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
         Text("Referensi", style = MaterialTheme.typography.titleSmall)
         refs.forEach { ref ->
+            Text(ref.title, style = MaterialTheme.typography.bodyMedium)
             val source = listOfNotNull(ref.organization, ref.year).joinToString(" · ")
-            Text(
-                if (source.isBlank()) ref.title else "${ref.title}\n$source",
-                style = MaterialTheme.typography.bodySmall,
-                textAlign = TextAlign.Justify,
-            )
-            ref.url?.let { url ->
+            if (source.isNotBlank()) {
+                Text(source, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            val url = ref.url
+            if (url != null && ContentRules.isSafeWebUrl(url)) {
                 OutlinedButton(
                     onClick = {
-                        runCatching {
-                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
-                                addCategory(Intent.CATEGORY_BROWSABLE)
-                            })
+                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                            .addCategory(Intent.CATEGORY_BROWSABLE)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        try {
+                            context.startActivity(intent)
+                        } catch (e: ActivityNotFoundException) {
+                            // No browser installed: nothing to open; the citation text remains visible.
                         }
                     },
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text("Buka Referensi")
-                }
+                    modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Buka referensi ${ref.title} di browser" },
+                ) { Text("Buka Referensi") }
             }
         }
     }
 }
-
-private fun isSafeWebUrl(value: String): Boolean = runCatching {
-    val uri = Uri.parse(value)
-    (uri.scheme == "https" || uri.scheme == "http") && !uri.host.isNullOrBlank()
-}.getOrDefault(false)

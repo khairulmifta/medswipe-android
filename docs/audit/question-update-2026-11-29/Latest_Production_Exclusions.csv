@@ -1,0 +1,7 @@
+﻿id,disposition,reason
+IPD-000009,EXCLUDED_FROM_QUIZ_BANK,Tidak dimasukkan ke bank kuis: media wajib B01-M001 (morfologi darah tepi) tidak tersedia dalam arsip yang diserahkan.
+IPD-000026,EXCLUDED_FROM_QUIZ_BANK,Duplikat persis dari IPD-000024 (stem dan option set identik; jawaban sama).
+IPD-000027,EXCLUDED_FROM_QUIZ_BANK,Duplikat persis dari IPD-000025 (stem dan option set identik; jawaban sama).
+IPD-000175,EXCLUDED_FROM_QUIZ_BANK,Tidak dimasukkan ke bank kuis: opsi E pada sumber tertulis 'Lupa'; worker menandai medically VERIFIED tetapi quiz_eligibility=NO.
+IPD-000237,EXCLUDED_FROM_QUIZ_BANK,"Ditahan pada QC Master: kasus dan kumpulan opsi sangat mirip dengan IPD-000471, tetapi kunci berbeda (Kolangitis vs Kolesistitis). Perlu adjudikasi klinis/source-level sebelum dipakai."
+IPD-000749,EXCLUDED_FROM_QUIZ_BANK,Duplikat persis dari IPD-000224 (stem dan option set identik; jawaban sama).

@@ -1,0 +1,41 @@
+﻿duplicate_type,question_id,possible_match_id,similarity,same_option_set,same_correct_answer_text,master_decision,basis
+EXACT_DUPLICATE,IPD-000027,IPD-000025,1.0,YES,YES,Exclude IPD-000027; retain canonical IPD-000025.,Same normalized stem and same option set; same correct answer text.
+EXACT_DUPLICATE,IPD-000026,IPD-000024,1.0,YES,YES,Exclude IPD-000026; retain canonical IPD-000024.,Same normalized stem and same option set; same correct answer text.
+EXACT_DUPLICATE,IPD-000749,IPD-000224,1.0,YES,YES,Exclude IPD-000749; retain canonical IPD-000224.,Same normalized stem and same option set; same correct answer text.
+NEAR_DUPLICATE_CANDIDATE,IPD-000521,IPD-000428,0.9924,YES,YES,KEEP_AND_FLAG_FOR_OPTIONAL_REVIEW,Stem similarity >=0.93. Not automatically excluded unless exact normalized stem + option set matched.
+NEAR_DUPLICATE_CANDIDATE,IPD-000521,IPD-000724,0.9913,YES,YES,KEEP_AND_FLAG_FOR_OPTIONAL_REVIEW,Stem similarity >=0.93. Not automatically excluded unless exact normalized stem + option set matched.
+NEAR_DUPLICATE_CANDIDATE,IPD-000715,IPD-000216,0.9751,NO,NO,KEEP_AND_FLAG_FOR_OPTIONAL_REVIEW,Stem similarity >=0.93. Not automatically excluded unless exact normalized stem + option set matched.
+NEAR_DUPLICATE_CANDIDATE,IPD-000716,IPD-000420,0.9957,YES,YES,KEEP_AND_FLAG_FOR_OPTIONAL_REVIEW,Stem similarity >=0.93. Not automatically excluded unless exact normalized stem + option set matched.
+NEAR_DUPLICATE_CANDIDATE,IPD-000716,IPD-000286,0.9616,NO,YES,KEEP_AND_FLAG_FOR_OPTIONAL_REVIEW,Stem similarity >=0.93. Not automatically excluded unless exact normalized stem + option set matched.
+NEAR_DUPLICATE_CANDIDATE,IPD-000672,IPD-000376,0.993,NO,NO,KEEP_AND_FLAG_FOR_OPTIONAL_REVIEW,Stem similarity >=0.93. Not automatically excluded unless exact normalized stem + option set matched.
+NEAR_DUPLICATE_CANDIDATE,IPD-000675,IPD-000518,0.9978,NO,NO,KEEP_AND_FLAG_FOR_OPTIONAL_REVIEW,Stem similarity >=0.93. Not automatically excluded unless exact normalized stem + option set matched.
+NEAR_DUPLICATE_CANDIDATE,IPD-000675,IPD-000217,0.9978,NO,NO,KEEP_AND_FLAG_FOR_OPTIONAL_REVIEW,Stem similarity >=0.93. Not automatically excluded unless exact normalized stem + option set matched.
+NEAR_DUPLICATE_CANDIDATE,IPD-000675,IPD-000379,0.9853,YES,YES,KEEP_AND_FLAG_FOR_OPTIONAL_REVIEW,Stem similarity >=0.93. Not automatically excluded unless exact normalized stem + option set matched.
+NEAR_DUPLICATE_CANDIDATE,IPD-000686,IPD-000277,0.9811,NO,NO,KEEP_AND_FLAG_FOR_OPTIONAL_REVIEW,Stem similarity >=0.93. Not automatically excluded unless exact normalized stem + option set matched.
+NEAR_DUPLICATE_CANDIDATE,IPD-000749,IPD-000451,0.9967,YES,YES,KEEP_AND_FLAG_FOR_OPTIONAL_REVIEW,Stem similarity >=0.93. Not automatically excluded unless exact normalized stem + option set matched.
+NEAR_DUPLICATE_CANDIDATE,IPD-000684,IPD-000388,0.9967,NO,YES,KEEP_AND_FLAG_FOR_OPTIONAL_REVIEW,Stem similarity >=0.93. Not automatically excluded unless exact normalized stem + option set matched.
+NEAR_DUPLICATE_CANDIDATE,IPD-000027,IPD-000085,0.945,NO,NO,KEEP_AND_FLAG_FOR_OPTIONAL_REVIEW,Stem similarity >=0.93. Not automatically excluded unless exact normalized stem + option set matched.
+NEAR_DUPLICATE_CANDIDATE,IPD-000101,IPD-000753,0.9981,YES,YES,KEEP_AND_FLAG_FOR_OPTIONAL_REVIEW,Stem similarity >=0.93. Not automatically excluded unless exact normalized stem + option set matched.
+NEAR_DUPLICATE_CANDIDATE,IPD-000101,IPD-000455,0.9952,YES,YES,KEEP_AND_FLAG_FOR_OPTIONAL_REVIEW,Stem similarity >=0.93. Not automatically excluded unless exact normalized stem + option set matched.
+NEAR_DUPLICATE_CANDIDATE,IPD-000220,IPD-000728,0.9602,YES,YES,KEEP_AND_FLAG_FOR_OPTIONAL_REVIEW,Stem similarity >=0.93. Not automatically excluded unless exact normalized stem + option set matched.
+NEAR_DUPLICATE_CANDIDATE,IPD-000220,IPD-000432,0.9591,YES,YES,KEEP_AND_FLAG_FOR_OPTIONAL_REVIEW,Stem similarity >=0.93. Not automatically excluded unless exact normalized stem + option set matched.
+NEAR_DUPLICATE_CANDIDATE,IPD-000224,IPD-000451,0.9967,YES,YES,KEEP_AND_FLAG_FOR_OPTIONAL_REVIEW,Stem similarity >=0.93. Not automatically excluded unless exact normalized stem + option set matched.
+NEAR_DUPLICATE_CANDIDATE,IPD-000237,IPD-000471,0.9785,YES,NO,HOLD_FOR_MASTER_ADJUDICATION,Stem similarity >=0.93. Not automatically excluded unless exact normalized stem + option set matched.
+NEAR_DUPLICATE_CANDIDATE,IPD-000243,IPD-000748,0.9942,YES,YES,KEEP_AND_FLAG_FOR_OPTIONAL_REVIEW,Stem similarity >=0.93. Not automatically excluded unless exact normalized stem + option set matched.
+NEAR_DUPLICATE_CANDIDATE,IPD-000243,IPD-000450,0.9899,YES,YES,KEEP_AND_FLAG_FOR_OPTIONAL_REVIEW,Stem similarity >=0.93. Not automatically excluded unless exact normalized stem + option set matched.
+NEAR_DUPLICATE_CANDIDATE,IPD-000254,IPD-000710,0.9434,NO,NO,KEEP_AND_FLAG_FOR_OPTIONAL_REVIEW,Stem similarity >=0.93. Not automatically excluded unless exact normalized stem + option set matched.
+NEAR_DUPLICATE_CANDIDATE,IPD-000270,IPD-000376,0.9922,NO,NO,KEEP_AND_FLAG_FOR_OPTIONAL_REVIEW,Stem similarity >=0.93. Not automatically excluded unless exact normalized stem + option set matched.
+NEAR_DUPLICATE_CANDIDATE,IPD-000274,IPD-000726,0.9848,YES,YES,KEEP_AND_FLAG_FOR_OPTIONAL_REVIEW,Stem similarity >=0.93. Not automatically excluded unless exact normalized stem + option set matched.
+NEAR_DUPLICATE_CANDIDATE,IPD-000274,IPD-000430,0.9814,YES,YES,KEEP_AND_FLAG_FOR_OPTIONAL_REVIEW,Stem similarity >=0.93. Not automatically excluded unless exact normalized stem + option set matched.
+NEAR_DUPLICATE_CANDIDATE,IPD-000274,IPD-000563,0.9753,YES,YES,KEEP_AND_FLAG_FOR_OPTIONAL_REVIEW,Stem similarity >=0.93. Not automatically excluded unless exact normalized stem + option set matched.
+NEAR_DUPLICATE_CANDIDATE,IPD-000282,IPD-000708,0.997,YES,YES,KEEP_AND_FLAG_FOR_OPTIONAL_REVIEW,Stem similarity >=0.93. Not automatically excluded unless exact normalized stem + option set matched.
+NEAR_DUPLICATE_CANDIDATE,IPD-000373,IPD-000225,0.996,NO,NO,KEEP_AND_FLAG_FOR_OPTIONAL_REVIEW,Stem similarity >=0.93. Not automatically excluded unless exact normalized stem + option set matched.
+NEAR_DUPLICATE_CANDIDATE,IPD-000373,IPD-000669,0.9721,NO,NO,KEEP_AND_FLAG_FOR_OPTIONAL_REVIEW,Stem similarity >=0.93. Not automatically excluded unless exact normalized stem + option set matched.
+NEAR_DUPLICATE_CANDIDATE,IPD-000436,IPD-000542,0.981,YES,YES,KEEP_AND_FLAG_FOR_OPTIONAL_REVIEW,Stem similarity >=0.93. Not automatically excluded unless exact normalized stem + option set matched.
+NEAR_DUPLICATE_CANDIDATE,IPD-000491,IPD-000258,0.98,YES,YES,KEEP_AND_FLAG_FOR_OPTIONAL_REVIEW,Stem similarity >=0.93. Not automatically excluded unless exact normalized stem + option set matched.
+NEAR_DUPLICATE_CANDIDATE,IPD-000555,IPD-000696,0.9955,NO,YES,KEEP_AND_FLAG_FOR_OPTIONAL_REVIEW,Stem similarity >=0.93. Not automatically excluded unless exact normalized stem + option set matched.
+NEAR_DUPLICATE_CANDIDATE,IPD-000672,IPD-000270,0.9974,NO,NO,KEEP_AND_FLAG_FOR_OPTIONAL_REVIEW,Stem similarity >=0.93. Not automatically excluded unless exact normalized stem + option set matched.
+NEAR_DUPLICATE_CANDIDATE,IPD-000678,IPD-000382,0.9891,NO,YES,KEEP_AND_FLAG_FOR_OPTIONAL_REVIEW,Stem similarity >=0.93. Not automatically excluded unless exact normalized stem + option set matched.
+NEAR_DUPLICATE_CANDIDATE,IPD-000005,IPD-000120,1.0,NO,YES,KEEP_AND_FLAG_FOR_OPTIONAL_REVIEW,Stem similarity >=0.93. Not automatically excluded unless exact normalized stem + option set matched.
+NEAR_DUPLICATE_CANDIDATE,IPD-000046,IPD-000063,0.9888,NO,NO,KEEP_AND_FLAG_FOR_OPTIONAL_REVIEW,Stem similarity >=0.93. Not automatically excluded unless exact normalized stem + option set matched.
+MASTER_ANSWER_CONFLICT,IPD-000237,IPD-000471,0.9785,YES,NO,Exclude IPD-000237 pending adjudication; preserve existing IPD-000471 for now.,"Same clinical case and same option set in a different order, but worker's answer maps to Kolangitis while existing verified answer maps to Kolesistitis."

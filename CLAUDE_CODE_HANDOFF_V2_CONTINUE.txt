@@ -1,0 +1,166 @@
+MEDSWIPE V2 — CONTINUE IMPLEMENTATION (QUESTION-BANK UPDATE DEFERRED)
+
+Repository:
+https://github.com/khairulmifta/medswipe-android
+
+Current working branch:
+feature/medswipe-v2-ui-finish
+
+Parent/spec branch:
+feature/medswipe-v2-implementation
+
+IMPORTANT CONTEXT
+The user has explicitly deferred all question-bank updates. Four medical-verification workers are processing additional questions in parallel. Do NOT import, append, edit, renumber, deduplicate, reclassify, or otherwise modify question-bank content in this task. Complete the non-bank application improvements first.
+
+The current working branch already contains partial implementation commits. DO NOT start a new project, reset the branch, discard existing commits, or overwrite work. Inspect the current branch and continue from it.
+
+STARTUP
+1. Check git status and remotes.
+2. Fetch origin.
+3. Checkout and pull feature/medswipe-v2-ui-finish.
+4. Compare it with feature/medswipe-v2-implementation and inspect every existing diff.
+5. Read all project documents and current code before changing anything.
+6. Preserve user data and existing session/attempt history.
+
+FILES TO READ FIRST
+- CLAUDE_V2_IMPLEMENTATION_PROMPT.txt
+- docs/MedSwipe_V2_UI_PROGRESS_MEDIA_SPEC.md
+- docs/MedSwipe_Guideline_Pembuatan_Aplikasi.docx
+- CLAUDE_IMPLEMENTATION_PROMPT.txt
+- data/media_roles.json
+- README.md
+- app/src/main/java/com/medswipe/app/ui/screens/QuizScreen.kt
+- app/src/main/java/com/medswipe/app/ui/screens/CategoryScreen.kt
+- app/src/main/java/com/medswipe/app/ui/components/RichContent.kt
+- app/src/main/java/com/medswipe/app/ui/components/Components.kt
+- app/src/main/java/com/medswipe/app/ui/components/ReferenceLinks.kt
+- app/src/main/java/com/medswipe/app/ui/components/CategoryGlyph.kt
+- app/src/main/java/com/medswipe/app/data/bank/BankModels.kt
+- app/src/main/java/com/medswipe/app/data/bank/QuestionBankImporter.kt
+- app/src/main/java/com/medswipe/app/data/db/Entities.kt
+- app/src/main/java/com/medswipe/app/data/db/Daos.kt
+- app/src/main/java/com/medswipe/app/data/db/MedSwipeDatabase.kt
+- app/src/main/java/com/medswipe/app/data/repo/QuizRepository.kt
+- app/src/test/java/com/medswipe/app/DatabaseImportAndQuizTest.kt
+- .github/workflows/android-ci.yml
+
+QUESTION-BANK FILES — STRICTLY READ-ONLY
+Do not edit these files or their contents:
+- data/question-bank/questions_verified_344.json
+- data/question-bank/questions_staging_223.json
+- data/master_question_bank_803.xlsx
+- data/media_manifest.csv
+- files under data/media/
+
+The current question data is only for backward-compatibility/build testing. Do not add new questions yet. Do not change any ID, stem, option, answer key, explanation, category, tag, media association or duplicate record.
+
+IMPLEMENTATION ALREADY STARTED ON THIS BRANCH
+The branch includes partial work for:
+- rich question/explanation rendering and justified text;
+- optional highlight_terms support;
+- optional content_blocks and clinical_data models/renderers;
+- optional display_phase for structured content blocks;
+- category outline glyphs;
+- reference-link component;
+- media role/phase manifest and importer handling;
+- previous-question navigation;
+- wider bottom actions using Material 3 BottomAppBar;
+- Room-based per-category progress;
+- tests for media classification and persisted progress.
+
+Treat the existing work as a starting point, not as proof that a feature is complete. Review, correct, test and finish it.
+
+IMPLEMENTATION SCOPE
+
+A. QUESTION AND EXPLANATION PRESENTATION
+1. Justify the question stem, main explanation and clinical interpretation text.
+2. Keep A–E options left/start aligned.
+3. Render actual structured tables as cells with visible row/column separation, readable wrapping, and horizontal scrolling for wide tables.
+4. Keep backward compatibility with old string-only content. Never fabricate table cells from ambiguous plain text.
+5. Support optional highlight_terms metadata to bold exact matching phrases. Do not edit current question JSON to add terms; merely ensure the renderer is ready for future metadata.
+6. Support optional clinical_data with observed value, unit, supplied reference range and supplied interpretation. Display only explicit data from the record. Never invent reference intervals or derive missing patient facts. If metadata is absent, render no clinical-data table.
+
+B. MEDIA ROLE AND DISPLAY TIMING
+1. Show QUESTION_STIMULUS and OPTION_SUPPORT only before submitting an answer.
+2. Show ANSWER_EXPLANATION and REFERENCE only after submitting an answer.
+3. Hide UNCLASSIFIED media in normal quiz mode.
+4. Keep image zoom/full-screen behaviour.
+5. Validate media question ID + media_ref + filename associations exactly.
+6. Do not infer media role from a filename or image title.
+7. IPD-000536 currently has a suspected media mismatch and is marked UNCLASSIFIED. Keep it hidden and non-playable until its association is genuinely resolved from source evidence. Do not silently reassign its image.
+8. A required media item without an audited role/phase must not be exposed in the quiz. Ensure this rule is covered by tests.
+
+C. QUIZ NAVIGATION
+1. Add a previous-question arrow in the quiz top bar; disable it on the first question.
+2. Keep the question-map action.
+3. Navigating backwards must preserve the saved answer and feedback. It must not create another attempt.
+4. Confirm moving forward/backward or using the map does not change the saved question order.
+
+D. BOTTOM ACTION BAR / ANDROID SYSTEM INSETS
+1. Make SELESAI and LANJUT equal-width, large touch targets.
+2. Ensure they remain fully visible above the Android navigation bar in both gesture and three-button modes.
+3. Use Material 3 / WindowInsets correctly and only once. Avoid both overlap and double padding.
+4. Test smaller screen sizes and long labels; buttons must remain usable.
+
+E. PERSISTENT SECTION PROGRESS
+1. Progress is per category and based on distinct question IDs answered in NORMAL sessions only.
+2. Never answered: show no fraction.
+3. Partially answered: show x/total.
+4. Fully answered: show total/total and green completed styling.
+5. Re-answering the same question or answering it in REVIEW_WRONG must not increase the numerator.
+6. Progress must survive app force-close/restart.
+7. If new verified questions are imported later, denominator must recalculate from currently playable questions while retaining prior answer history.
+8. Never clear Room or use destructive migrations. Use safe additive migrations only when required.
+
+F. CATEGORY ICONS
+Use consistent monochrome outline-style category icons. No emojis. Prefer the local vector/Canvas glyph implementation already present; keep the app offline and avoid adding a heavy network/runtime dependency. Verify the glyphs are visually consistent and accessible.
+
+G. REFERENCES
+Show reference title, organization/author and year below the explanation where available. Add a Buka Referensi action that opens only validated http/https URLs through an external browser/Custom Tab/intent. No WebView or runtime network dependency is needed.
+
+H. CROSS-QUESTION REFERENCES
+Do not edit bank content. Add a read-only validation/report that detects question stems referring to another question (examples: "sama seperti soal nomor 83", "seperti soal no. 83", "kasus sama dengan pertanyaan sebelumnya"). Produce a CSV/Markdown report containing question ID, source page, matched text and reason for review. Do not automatically rewrite such questions.
+
+DATABASE AND BACKWARD COMPATIBILITY
+- Preserve current Room schema data and every existing session/answer attempt.
+- Use safe Room migrations. No fallbackToDestructiveMigration.
+- Imports must remain idempotent.
+- Keep VERIFIED and staging banks strictly separated.
+- Staging must remain ungraded and excluded from scores/statistics.
+- Do not modify source question JSON in this task.
+- Existing question counts should remain consistent with current validation. The expected playable count may be lower than 344 if a required media item is deliberately unclassified; do not weaken the media safety rule just to reach a target count.
+
+TESTING AND VALIDATION
+Inspect and improve tests as needed. At minimum verify:
+- old verified/staging JSON imports unchanged;
+- staging questions cannot be graded or counted;
+- plain text questions still render;
+- structured tables render safely;
+- optional highlight_terms does not break old records;
+- optional clinical_data displays only supplied ranges/values;
+- question media is separated by before/after phase;
+- unclassified media stays hidden;
+- previous navigation preserves answer state and creates no duplicate attempt;
+- bottom actions respect Android navigation insets;
+- distinct NORMAL progress persists across database reopen;
+- REVIEW_WRONG retries do not increase section progress;
+- references open only safe http/https URLs;
+- cross-question references are reported without changing bank content.
+
+Run the available project checks:
+- python3 tools/validate_question_bank.py data
+- ./gradlew testDebugUnitTest
+- ./gradlew lintDebug
+- ./gradlew assembleDebug
+
+If the Gradle wrapper is missing, use the repository's documented CI bootstrap or installed Gradle. Do not claim a test/build passed unless the command actually completed successfully. Fix compile/test/lint errors caused by this work. Clearly report external/environment blockers separately.
+
+GIT AND DELIVERY
+- Work only on feature/medswipe-v2-ui-finish.
+- Commit coherent changes with clear messages.
+- Do not merge into main or another branch.
+- When implementation and checks are complete, open a Pull Request targeting feature/medswipe-v2-implementation. Do not auto-merge.
+- In the final report list changed files, migration details, question-bank files confirmed unchanged, all command results, known limitations, PR URL and APK artifact location.
+
+START NOW
+Audit the current branch first, then finish the non-question-bank v2 work. Do not wait for the verification workers and do not modify the question bank.

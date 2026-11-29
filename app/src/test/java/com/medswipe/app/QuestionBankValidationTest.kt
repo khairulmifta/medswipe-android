@@ -18,7 +18,8 @@ class QuestionBankValidationTest {
 
     @Test fun banksParseWithExpectedCounts() {
         assertEquals(1, verified.schemaVersion)
-        assertEquals(344, verified.questions.size)
+        assertEquals(422, verified.questions.size)
+        assertEquals(422, verified.questionCount)
         assertEquals(223, staging.questions.size)
     }
 
@@ -27,12 +28,31 @@ class QuestionBankValidationTest {
         assertTrue("Validation errors:\n" + errors.joinToString("\n"), errors.isEmpty())
     }
 
-    @Test fun idsUniqueAndDisjoint() {
+    /**
+     * IDs are unique within each bank. The only cross-bank IDs are staging records promoted to VERIFIED,
+     * and every one of them must be documented in the round-status audit as ADDED_TO_QUIZ_BANK with the
+     * same answer key. The importer stores only the verified copy (BankValidator.promotedIds).
+     */
+    @Test fun idsUniqueAndOverlapOnlyForDocumentedPromotions() {
         val v = verified.questions.map { it.id }
         val s = staging.questions.map { it.id }
         assertEquals(v.size, v.toSet().size)
         assertEquals(s.size, s.toSet().size)
-        assertTrue((v.toSet() intersect s.toSet()).isEmpty())
+        val promoted = BankValidator.promotedIds(verified, staging)
+        assertEquals(78, promoted.size)
+        val audit = File(TestData.dataDir.parentFile, "docs/audit/question-update-2026-11-29/Latest_Round_Status_223.csv")
+            .readLines(Charsets.UTF_8).let { lines ->
+                val header = lines.first().removePrefix("﻿").split(",")
+                val id = header.indexOf("final_id"); val key = header.indexOf("correct_answer")
+                val disp = header.indexOf("master_disposition")
+                // Only the leading simple columns are read, so quoted commas in later columns do not matter.
+                lines.drop(1).filter { it.isNotBlank() }.map { it.split(",") }
+                    .filter { it.size > disp && it[disp] == "ADDED_TO_QUIZ_BANK" }
+                    .associate { it[id] to it[key] }
+            }
+        assertEquals(promoted, audit.keys)
+        val keyById = verified.questions.associate { it.id to it.correctAnswer }
+        promoted.forEach { assertEquals(it, audit[it], keyById[it]) }
         assertTrue((v + s).all { Regex("^IPD-\\d{6}$").matches(it) })
     }
 

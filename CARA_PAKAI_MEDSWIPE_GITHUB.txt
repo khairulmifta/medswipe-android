@@ -20,9 +20,9 @@ A. FILE YANG DISIAPKAN
    - GITHUB_FIRST_TASK_PROMPT.txt
    - .gitignore
    - docs/MedSwipe_Guideline_Pembuatan_Aplikasi.docx
-   - data/question-bank/questions_verified_344.json
+   - data/question-bank/questions_verified.json (422 soal sejak 2026-11-29)
    - data/question-bank/questions_staging_223.json
-   - data/master_question_bank_803.xlsx
+   - data/master_question_bank_422.xlsx
    - data/media_manifest.csv
    - data/media/ (37 aset gambar)
 
@@ -107,11 +107,11 @@ E. EKSTRAK DAN MASUKKAN ISI STARTER ZIP
    |-- docs/
    |   `-- MedSwipe_Guideline_Pembuatan_Aplikasi.docx
    `-- data/
-       |-- master_question_bank_803.xlsx
+       |-- master_question_bank_422.xlsx
        |-- media_manifest.csv
        |-- media/
        `-- question-bank/
-           |-- questions_verified_344.json
+           |-- questions_verified.json
            `-- questions_staging_223.json
 
 10. Jangan menaruh semua file di dalam satu folder bersarang tambahan seperti:
@@ -177,7 +177,7 @@ Tugas yang diharapkan dari Claude:
 - Memvalidasi dua JSON dan manifest media.
 - Membuat proyek Android native Kotlin + Jetpack Compose + Material 3.
 - Menyiapkan Room Database dan importer data.
-- Memasukkan 344 soal VERIFIED ke mode kuis utama.
+- Memasukkan 422 soal VERIFIED ke mode kuis utama (sebelumnya 344).
 - Memasukkan 223 soal staging ke mode preview terpisah tanpa penilaian.
 - Menghubungkan aset media.
 - Membuat layar utama, kategori, kuis, feedback, pembahasan, hasil, statistik, dan review salah.
@@ -185,11 +185,11 @@ Tugas yang diharapkan dari Claude:
 - Menjalankan ./gradlew assembleDebug.
 
 PENTING UNTUK DATA:
-- 344 soal VERIFIED boleh dinilai dalam mode kuis normal.
+- 422 soal VERIFIED boleh dinilai dalam mode kuis normal.
 - 223 soal staging hanya untuk preview/review; jangan tampilkan kunci, jangan nilai benar/salah, dan jangan masukkan ke statistik.
 - Pertahankan seluruh ID soal dan halaman sumber.
 - Jangan mengarang gambar yang hilang atau kunci yang belum diverifikasi.
-- master_question_bank_803.xlsx adalah arsip audit, bukan aset runtime.
+- master_question_bank_422.xlsx adalah arsip audit, bukan aset runtime.
 - Jangan memasukkan PDF asli 55 MB ke aplikasi.
 
 ============================================================
@@ -220,9 +220,9 @@ J. MEMPERBARUI BANK SOAL DI KEMUDIAN HARI
 Jika ChatGPT menghasilkan JSON soal baru yang sudah VERIFIED:
 1. Simpan salinan JSON versi sebelumnya sebagai backup di luar direktori aktif.
 2. Minta ChatGPT membuat JSON gabungan terbaru dan memvalidasi ID unik serta skema.
-3. Ganti file questions_verified_344.json dengan file gabungan terbaru, lalu gunakan nama stabil:
-   data/question-bank/questions_verified.json
-   atau sepakati nama baru dengan Claude dan perbarui importer.
+3. Ganti isi data/question-bank/questions_verified.json dengan file gabungan terbaru (nama file tetap).
+   Perbarui jumlah EXPECTED di tools/validate_question_bank.py dan unit test.
+   Soal staging yang dipromosikan harus tercatat ADDED_TO_QUIZ_BANK di CSV status round terbaru.
 4. Jangan mengganti file staging dengan file verified.
 5. Buka GitHub Desktop, periksa Changes.
 6. Commit dengan pesan, misalnya:
