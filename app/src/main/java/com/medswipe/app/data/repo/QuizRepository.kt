@@ -14,12 +14,20 @@ import com.medswipe.app.data.db.SessionQuestionEntity
 import com.medswipe.app.data.db.SessionStatus
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 import kotlin.random.Random
 
-data class CategoryOption(val code: String?, val name: String, val questionCount: Int)
+data class CategoryOption(
+    val code: String?,
+    val name: String,
+    val questionCount: Int,
+    val answeredCount: Int = 0,
+) {
+    val isComplete: Boolean get() = questionCount > 0 && answeredCount >= questionCount
+}
 
 data class QuestionWithMedia(val question: QuestionEntity, val media: List<QuestionMediaEntity>)
 
@@ -52,12 +60,24 @@ class QuizRepository(
     private val attempts = db.attemptDao()
     private val idListSerializer = ListSerializer(String.serializer())
 
-    suspend fun categoryOptions(): List<CategoryOption> {
-        val counts = questions.playableCountsByCategory().associate { it.categoryId to it.count }
-        val total = counts.values.sum()
-        val perCategory = Taxonomy.categories
-            .mapNotNull { def -> counts[def.code]?.takeIf { it > 0 }?.let { CategoryOption(def.code, def.name, it) } }
-        return listOf(CategoryOption(null, "Mode Gabungan", total)) + perCategory
+    suspend fun categoryOptions(): List<CategoryOption> = buildCategoryOptions(questions.playableCountsByCategory().map {
+        com.medswipe.app.data.db.CategoryProgress(it.categoryId, it.count, 0)
+    })
+
+    /** Reactive progress; Room history survives application restarts and counts distinct question IDs. */
+    fun observeCategoryOptions(): Flow<List<CategoryOption>> =
+        questions.observeCategoryProgress().map(::buildCategoryOptions)
+
+    private fun buildCategoryOptions(progress: List<com.medswipe.app.data.db.CategoryProgress>): List<CategoryOption> {
+        val byCode = progress.associateBy { it.categoryId }
+        val total = progress.sumOf { it.total }
+        val answeredTotal = progress.sumOf { it.answered }
+        val perCategory = Taxonomy.categories.mapNotNull { def ->
+            byCode[def.code]?.takeIf { it.total > 0 }?.let {
+                CategoryOption(def.code, def.name, it.total, it.answered)
+            }
+        }
+        return listOf(CategoryOption(null, "Mode Gabungan", total, answeredTotal)) + perCategory
     }
 
     suspend fun playableCount(): Int = questions.countPlayable()
