@@ -26,6 +26,9 @@ jobs:
       - name: Validate question bank JSON
         run: python3 tools/validate_question_bank.py data
 
+      - name: Cross-question reference report (read-only, for editorial review)
+        run: python3 tools/report_cross_question_refs.py data build/cross-question-report
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -53,6 +56,9 @@ jobs:
       - name: Assemble debug APK
         run: ./gradlew --no-daemon assembleDebug
 
+      - name: Confirm question-bank files are untouched by tests and build
+        run: git diff --exit-code -- data/
+
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
@@ -79,4 +85,6 @@ jobs:
           path: |
             app/build/reports/
             app/build/test-results/
+            app/schemas/
+            build/cross-question-report/
           if-no-files-found: ignore
