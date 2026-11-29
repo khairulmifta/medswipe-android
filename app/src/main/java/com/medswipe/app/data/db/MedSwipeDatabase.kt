@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [
@@ -15,7 +17,7 @@ import androidx.room.RoomDatabase
         AnswerAttemptEntity::class,
         ImportMetaEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = true,
 )
 abstract class MedSwipeDatabase : RoomDatabase() {
@@ -25,9 +27,23 @@ abstract class MedSwipeDatabase : RoomDatabase() {
     abstract fun metaDao(): MetaDao
 
     companion object {
-        // Schema v1. Future schema changes must ship a Migration (guideline 7.3);
-        // user progress (sessions/attempts) must not be dropped silently.
+        /**
+         * v1 -> v2 only adds nullable-by-default metadata columns. Existing questions,
+         * sessions and attempts are preserved; no destructive migration is allowed.
+         */
+        private val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE questions ADD COLUMN highlightTermsJson TEXT NOT NULL DEFAULT '[]'")
+                db.execSQL("ALTER TABLE questions ADD COLUMN contentBlocksJson TEXT NOT NULL DEFAULT '[]'")
+                db.execSQL("ALTER TABLE questions ADD COLUMN clinicalDataJson TEXT NOT NULL DEFAULT '[]'")
+                db.execSQL("ALTER TABLE question_media ADD COLUMN role TEXT NOT NULL DEFAULT 'UNCLASSIFIED'")
+                db.execSQL("ALTER TABLE question_media ADD COLUMN displayPhase TEXT NOT NULL DEFAULT 'HIDDEN_UNTIL_CLASSIFIED'")
+            }
+        }
+
         fun create(context: Context): MedSwipeDatabase =
-            Room.databaseBuilder(context, MedSwipeDatabase::class.java, "medswipe.db").build()
+            Room.databaseBuilder(context, MedSwipeDatabase::class.java, "medswipe.db")
+                .addMigrations(MIGRATION_1_2)
+                .build()
     }
 }
