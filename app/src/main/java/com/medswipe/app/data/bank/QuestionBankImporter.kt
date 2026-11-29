@@ -1,0 +1,149 @@
+package com.medswipe.app.data.bank
+
+import android.content.res.AssetManager
+import androidx.room.withTransaction
+import com.medswipe.app.data.db.CategoryEntity
+import com.medswipe.app.data.db.ImportMetaEntity
+import com.medswipe.app.data.db.MedSwipeDatabase
+import com.medswipe.app.data.db.QuestionEntity
+import com.medswipe.app.data.db.QuestionMediaEntity
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.json.JsonElement
+import java.io.File
+import java.security.MessageDigest
+
+/** Where bank JSON and media come from (APK assets at runtime, the data/ folder in tests). */
+interface BankSource {
+    fun readText(path: String): String
+    /** Asset-relative media paths that exist, e.g. "media/xyz.png". */
+    fun mediaPaths(): Set<String>
+}
+
+class AssetBankSource(private val assets: AssetManager) : BankSource {
+    override fun readText(path: String): String = assets.open(path).bufferedReader(Charsets.UTF_8).use { it.readText() }
+    override fun mediaPaths(): Set<String> = (assets.list("media") ?: emptyArray()).map { "media/$it" }.toSet()
+}
+
+class DirectoryBankSource(private val root: File) : BankSource {
+    override fun readText(path: String): String = File(root, path).readText(Charsets.UTF_8)
+    override fun mediaPaths(): Set<String> =
+        (File(root, "media").listFiles() ?: emptyArray()).filter { it.isFile }.map { "media/${it.name}" }.toSet()
+}
+
+sealed interface ImportResult {
+    data class Success(val verifiedPlayable: Int, val staging: Int, val skipped: Boolean) : ImportResult
+    data class Failure(val errors: List<String>) : ImportResult
+}
+
+/**
+ * Imports both banks in one transaction after validation. Idempotent: rows are keyed by the
+ * original IPD-xxxxxx ID (upsert), and an unchanged bank (same SHA-256) is skipped entirely.
+ * Sessions/attempts are never touched, so progress survives bank updates.
+ */
+class QuestionBankImporter(
+    private val db: MedSwipeDatabase,
+    private val source: BankSource,
+    private val verifiedPath: String = VERIFIED_BANK_PATH,
+    private val stagingPath: String = STAGING_BANK_PATH,
+) {
+    suspend fun importIfNeeded(force: Boolean = false): ImportResult {
+        val verifiedText: String
+        val stagingText: String
+        try {
+            verifiedText = source.readText(verifiedPath)
+            stagingText = source.readText(stagingPath)
+        } catch (e: Exception) {
+            return ImportResult.Failure(listOf("Bank soal tidak dapat dibaca: ${e.message}"))
+        }
+        val hash = sha256(verifiedText + "\u0000" + stagingText)
+        val qDao = db.questionDao()
+        if (!force && db.metaDao().get(META_HASH) == hash && qDao.countAll() > 0) {
+            return ImportResult.Success(qDao.countPlayable(), qDao.countStaging(), skipped = true)
+        }
+
+        val verified: BankFile
+        val staging: BankFile
+        try {
+            verified = BankJson.parse(verifiedText)
+            staging = BankJson.parse(stagingText)
+        } catch (e: Exception) {
+            return ImportResult.Failure(listOf("JSON bank soal rusak: ${e.message}"))
+        }
+        if (verified.questions.isEmpty()) return ImportResult.Failure(listOf("Bank soal terverifikasi kosong."))
+
+        val media = source.mediaPaths()
+        val errors = BankValidator(media).validate(verified, staging)
+        if (errors.isNotEmpty()) return ImportResult.Failure(errors)
+
+        val questionRows = verified.questions.map { toEntity(it, fromVerifiedBank = true, media) } +
+            staging.questions.map { toEntity(it, fromVerifiedBank = false, media) }
+        val mediaRows = (verified.questions + staging.questions).flatMap { q ->
+            q.media.mapIndexed { i, m ->
+                QuestionMediaEntity(
+                    questionId = q.id,
+                    mediaRef = m.mediaRef,
+                    filename = m.filename,
+                    assetPath = m.path,
+                    required = m.required,
+                    available = m.path in media,
+                    sourcePage = m.sourcePage,
+                    description = m.description,
+                    sortOrder = i,
+                )
+            }
+        }
+
+        db.withTransaction {
+            qDao.upsertCategories(Taxonomy.categories.map { CategoryEntity(it.code, it.code, it.name, null, it.sortOrder) })
+            qDao.deactivateAll()
+            qDao.upsertAll(questionRows)
+            qDao.clearMedia()
+            if (mediaRows.isNotEmpty()) qDao.insertMedia(mediaRows)
+            db.metaDao().put(ImportMetaEntity(META_HASH, hash))
+        }
+        return ImportResult.Success(qDao.countPlayable(), qDao.countStaging(), skipped = false)
+    }
+
+    private fun toEntity(q: BankQuestion, fromVerifiedBank: Boolean, media: Set<String>): QuestionEntity {
+        val staging = !fromVerifiedBank
+        return QuestionEntity(
+            id = q.id,
+            sourcePage = q.sourcePage ?: 0,
+            sourceQuestionNumber = q.sourceQuestionNumberText,
+            categoryId = q.categoryId ?: "OTHER",
+            subcategory = q.subcategory,
+            tagsJson = BankJson.json.encodeToString(ListSerializer(String.serializer()), q.tags),
+            stem = q.question.orEmpty(),
+            optionA = q.options["A"].orEmpty(),
+            optionB = q.options["B"].orEmpty(),
+            optionC = q.options["C"].orEmpty(),
+            optionD = q.options["D"].orEmpty(),
+            optionE = q.options["E"].orEmpty(),
+            // Staging rows never carry a key or explanations, whatever the file says.
+            correctOption = if (staging) null else q.correctAnswer,
+            explanation = if (staging) null else q.explanation,
+            explanationA = if (staging) null else q.optionExplanations["A"],
+            explanationB = if (staging) null else q.optionExplanations["B"],
+            explanationC = if (staging) null else q.optionExplanations["C"],
+            explanationD = if (staging) null else q.optionExplanations["D"],
+            explanationE = if (staging) null else q.optionExplanations["E"],
+            referencesJson = BankJson.json.encodeToString(ListSerializer(JsonElement.serializer()), q.references),
+            verificationStatus = q.verificationStatus ?: VerificationStatus.NEEDS_REVIEW,
+            confidence = q.confidence,
+            reviewNote = q.reviewNote ?: q.reviewReason,
+            stagingOnly = staging,
+            isActive = true,
+            isPlayable = !staging && PlayabilityRules.isPlayable(q, fromVerifiedBank = true, availableMedia = media),
+            previewVisible = staging && PlayabilityRules.isPreviewVisible(q, media),
+        )
+    }
+
+    companion object {
+        const val META_HASH = "bank_sha256"
+
+        fun sha256(text: String): String =
+            MessageDigest.getInstance("SHA-256").digest(text.toByteArray(Charsets.UTF_8))
+                .joinToString("") { "%02x".format(it) }
+    }
+}
