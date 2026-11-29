@@ -98,8 +98,11 @@ class QuestionBankImporter(
         val errors = BankValidator(media).validate(verified, staging)
         if (errors.isNotEmpty()) return ImportResult.Failure(errors)
 
-        val questionRows = verified.questions.map { toEntity(it, fromVerifiedBank = true, media) } +
-            staging.questions.map { toEntity(it, fromVerifiedBank = false, media) }
+        val questionRows = verified.questions.map {
+            toEntity(it, fromVerifiedBank = true, media, roles)
+        } + staging.questions.map {
+            toEntity(it, fromVerifiedBank = false, media, roles)
+        }
         val mediaRows = (verified.questions + staging.questions).flatMap { q ->
             q.media.mapIndexed { i, m ->
                 QuestionMediaEntity(
@@ -133,7 +136,12 @@ class QuestionBankImporter(
         return ImportResult.Success(qDao.countPlayable(), qDao.countStaging(), skipped = false)
     }
 
-    private fun toEntity(q: BankQuestion, fromVerifiedBank: Boolean, media: Set<String>): QuestionEntity {
+    private fun toEntity(
+        q: BankQuestion,
+        fromVerifiedBank: Boolean,
+        media: Set<String>,
+        mediaRoles: Map<String, MediaRoleEntry>,
+    ): QuestionEntity {
         val staging = !fromVerifiedBank
         return QuestionEntity(
             id = q.id,
@@ -162,11 +170,32 @@ class QuestionBankImporter(
             reviewNote = q.reviewNote ?: q.reviewReason,
             stagingOnly = staging,
             isActive = true,
-            isPlayable = !staging && PlayabilityRules.isPlayable(q, fromVerifiedBank = true, availableMedia = media),
+            // A required image with no audited display phase is not safe for quiz mode.
+            // It stays in the master bank but is excluded until its media role is classified.
+            isPlayable = !staging &&
+                PlayabilityRules.isPlayable(q, fromVerifiedBank = true, availableMedia = media) &&
+                requiredMediaRolesClassified(q, mediaRoles),
             previewVisible = staging && PlayabilityRules.isPreviewVisible(q, media),
             highlightTermsJson = BankJson.json.encodeToString(ListSerializer(String.serializer()), q.highlightTerms),
             contentBlocksJson = BankJson.json.encodeToString(ListSerializer(BankContentBlock.serializer()), q.contentBlocks),
             clinicalDataJson = BankJson.json.encodeToString(ListSerializer(BankClinicalData.serializer()), q.clinicalData),
+        )
+    }
+
+    private fun requiredMediaRolesClassified(
+        question: BankQuestion,
+        mediaRoles: Map<String, MediaRoleEntry>,
+    ): Boolean = question.media.filter { it.required }.all { media ->
+        val role = mediaRoles[mediaRoleKey(question.id, media.mediaRef, media.filename)] ?: return@all false
+        role.role in setOf(
+            MediaRole.QUESTION_STIMULUS,
+            MediaRole.OPTION_SUPPORT,
+            MediaRole.ANSWER_EXPLANATION,
+            MediaRole.REFERENCE,
+        ) && role.displayPhase in setOf(
+            MediaDisplayPhase.BEFORE_ANSWER,
+            MediaDisplayPhase.AFTER_ANSWER,
+            MediaDisplayPhase.BOTH,
         )
     }
 
