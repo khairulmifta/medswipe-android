@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.Flow
 private const val PLAYABLE = "q.isActive = 1 AND q.isPlayable = 1 AND q.stagingOnly = 0 AND q.verificationStatus = 'VERIFIED'"
 
 data class CategoryCount(val categoryId: String, val count: Int)
+data class CategoryProgress(val categoryId: String, val total: Int, val answered: Int)
 
 data class AttemptTotals(val answered: Int, val correct: Int?)
 
@@ -47,6 +48,27 @@ interface QuestionDao {
 
     @Query("SELECT q.categoryId AS categoryId, COUNT(*) AS count FROM questions q WHERE $PLAYABLE GROUP BY q.categoryId")
     suspend fun playableCountsByCategory(): List<CategoryCount>
+
+    /**
+     * Persistent per-category progress counts distinct VERIFIED question IDs answered
+     * in NORMAL sessions. Review sessions and retries cannot inflate the numerator.
+     */
+    @Query(
+        """
+        SELECT q.categoryId AS categoryId,
+               COUNT(DISTINCT q.id) AS total,
+               COUNT(DISTINCT CASE
+                   WHEN sq.latestStatus != 'UNANSWERED' AND s.modeType = 'NORMAL'
+                   THEN q.id
+               END) AS answered
+        FROM questions q
+        LEFT JOIN session_questions sq ON sq.questionId = q.id
+        LEFT JOIN quiz_sessions s ON s.id = sq.sessionId
+        WHERE $PLAYABLE
+        GROUP BY q.categoryId
+        """,
+    )
+    fun observeCategoryProgress(): Flow<List<CategoryProgress>>
 
     @Query("SELECT * FROM questions WHERE id = :id")
     suspend fun byId(id: String): QuestionEntity?
