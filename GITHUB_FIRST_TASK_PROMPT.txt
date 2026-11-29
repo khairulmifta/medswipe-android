@@ -1,0 +1,16 @@
+MEDSWIPE — INITIAL REPOSITORY SETUP AND ANDROID MVP
+
+The repository contains README_MEDSWIPE.md, CLAUDE_IMPLEMENTATION_PROMPT.txt, docs/, and data/.
+
+1. Inspect the complete repository and read README_MEDSWIPE.md, docs/MedSwipe_Guideline_Pembuatan_Aplikasi.docx, and CLAUDE_IMPLEMENTATION_PROMPT.txt.
+2. Verify that both question-bank JSON files parse, contain unique IDs within each file, and have the expected status separation. Do not rewrite question text or answers.
+3. Verify the 37 media files against data/media_manifest.csv. Report missing or unmatched references; do not invent or substitute images.
+4. Create the Android native project in this repository using Kotlin, Jetpack Compose, Material 3, Room, DataStore, and Gradle. Follow the implementation prompt and the project guideline.
+5. Preserve the supplied data files in version control. Copy/import runtime assets into the appropriate Android assets location without deleting the source copies under data/.
+6. Implement 344 verified questions in normal quiz mode and 223 staging questions in a separate non-scoring preview mode. Staging answer keys and explanations must remain null.
+7. Add tests for JSON validation, database import idempotency, staging isolation, offline quiz behavior, and media resolution.
+8. Run lint, tests, and `./gradlew assembleDebug`. Do not claim success unless the commands actually pass.
+9. Report files created/changed, validation counts, test results, build result, APK artifact path, and remaining blockers.
+10. Do not add API keys, passwords, signing keys, local.properties, .env secrets, or the original 55 MB PDF.
+
+Work in small reviewable changes. Do not force-push or overwrite user files without inspecting them first.

@@ -1,0 +1,48 @@
+MEDSWIPE — ANDROID MVP IMPLEMENTATION HANDOFF
+
+Gunakan dokumen dan data yang dilampirkan sebagai sumber kerja. Jangan membuat ulang bank soal atau mengubah isi soal tanpa jejak.
+
+## Target
+Bangun APK Android native offline-first untuk MedSwipe menggunakan Kotlin, Jetpack Compose + Material 3, Room, DataStore, Gradle. Ikuti MedSwipe_Guideline_Pembuatan_Aplikasi.docx.
+
+## Data yang harus diintegrasikan
+1. data/questions_verified_344.json — 344 soal VERIFIED yang boleh masuk mode kuis utama dan penilaian.
+2. data/questions_staging_223.json — 223 soal lengkap yang belum terverifikasi. Impor ke database tetapi jangan aktifkan pada mode kuis utama.
+3. data/media/ — 37 aset media yang disertakan.
+4. data/media_manifest.csv — pemetaan ID soal ke aset media.
+5. data/master_question_bank_803.xlsx — arsip audit; bukan runtime asset aplikasi.
+
+## Aturan perilaku wajib
+- Hanya verification_status == VERIFIED dan quiz-eligible yang boleh masuk sesi kuis normal, menerima penilaian benar/salah, memengaruhi akurasi/statistik, dan masuk repeat-wrong.
+- Semua soal staging disimpan dengan correct_answer = null, explanation = null, option_explanations A-E null, staging_only = true, is_playable = false. Jangan menebak/mengisi kunci.
+- Sediakan mode/halaman terpisah bernama “Soal Dalam Review” atau “Preview Staging”. Jika mode ini dibuat, tampilkan stem dan opsi untuk dibaca/dilatih, tetapi setelah opsi dipilih jangan menyatakan benar/salah, jangan tampilkan jawaban benar, jangan menambah skor/akurasi/repeat-wrong. Tampilkan pesan “Kunci jawaban masih dalam proses verifikasi; soal ini tidak dihitung dalam statistik.”
+- Soal UNREADABLE atau yang memerlukan media wajib tetapi asetnya tidak tersedia harus disembunyikan dari preview pengguna dan hanya tersedia pada daftar review/admin.
+- Status dan sumber soal harus disimpan: id, source_page, source_question_number, category_id, verification_status, confidence, review_note, media refs.
+- Pertahankan seluruh ID IPD-xxxxxx. Jangan membuat ID pengganti.
+- Aplikasi sepenuhnya offline; tidak memerlukan API eksternal/berbayar.
+- Statistik dan peta soal hanya menghitung sesi kuis normal berisi soal VERIFIED.
+
+## Implementasi data
+Buat model Room yang mendukung field nullable untuk kunci/pembahasan pada staging questions. Pisahkan status verifikasi dari status aktivasi. Lakukan import dua JSON dalam transaksi; validasi JSON, ID unik, opsi A-E, kategori, media path, dan status sebelum insert. Import harus idempotent agar aplikasi tidak menggandakan soal setiap startup. Jangan hardcode daftar ID di UI. Gunakan repository/ViewModel sesuai guideline.
+
+## Prioritas pengerjaan
+1. Periksa repository dan kode yang sudah ada; jangan menimpa implementasi stabil.
+2. Buat/benahi schema Room dan importer JSON.
+3. Integrasikan 344 VERIFIED ke mode quiz normal.
+4. Impor 223 staging dan pisahkan dari scoring.
+5. Hubungkan 37 aset media berdasarkan manifest; jangan rusak bila soal tidak mempunyai media.
+6. Implementasikan alur Home, kategori, quiz, feedback, result, review-wrong, statistik dasar.
+7. Buat halaman staging terpisah dengan batasan di atas.
+8. Jalankan unit tests, lint, dan ./gradlew assembleDebug.
+
+## Syarat validasi
+- Setelah import: 344 soal VERIFIED produksi.
+- 223 soal staging berada di database dengan correct_answer null.
+- Tidak ada soal staging di sesi normal atau statistik.
+- Tidak ada ID duplikat.
+- Soal dengan gambar menampilkan gambar yang sesuai.
+- Alur utama berjalan offline.
+- Laporkan hasil build; jangan mengklaim APK berhasil bila assembleDebug gagal/tidak dijalankan.
+
+## Output yang diminta
+Buat APK debug yang dapat dipasang dan laporkan path artifact, hasil build/test, daftar file berubah, jumlah soal yang berhasil diimpor (verified/staging), serta blocker tersisa. Jangan mulai verifikasi medis baru dalam tugas coding ini.

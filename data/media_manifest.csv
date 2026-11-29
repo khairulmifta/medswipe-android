@@ -1,0 +1,18 @@
+﻿question_id,media_ref,filename,package_path,source_page,required,asset_available,description
+IPD-000223,B03_P102_Q35_media01,B03_P102_Q35_media01.jpg,media/B03_P102_Q35_media01.jpg,102,True,YES,Potongan mikrograf FNAB yang dirujuk pada soal limfoma; pertahankan untuk interpretasi morfologi.
+IPD-000292,B05-P168-M02_SOFA-Scoring-Table,B05-P168-M02_SOFA-Scoring-Table.jpeg,media/B05-P168-M02_SOFA-Scoring-Table.jpeg,168,True,YES,Tabel skor SOFA pada PDF sumber.
+IPD-000331,B05-P175-M01_OA-RA-Comparison-Table,B05-P175-M01_OA-RA-Comparison-Table.jpeg,media/B05-P175-M01_OA-RA-Comparison-Table.jpeg,175,True,YES,Tabel perbandingan OA dan RA yang dirujuk pada soal.
+IPD-000353,B05-P180-M01_Larva-Micrograph,B05-P180-M01_Larva-Micrograph.png,media/B05-P180-M01_Larva-Micrograph.png,180,True,YES,Mikrograf larva Strongyloides.
+IPD-000372,B05-P186-M01_Adrenal-Cortex-Zones,B05-P186-M01_Adrenal-Cortex-Zones.jpeg,media/B05-P186-M01_Adrenal-Cortex-Zones.jpeg,185,True,YES,Diagram zona korteks adrenal.
+IPD-000421,B06-P201-M01,B06-P201-M01_OWL-cell.png,media/B06-P201-M01_OWL-cell.png,201,True,YES,
+IPD-000468,B06-P213-M01,B06-P213-M01_Kellgren-Lawrence.png,media/B06-P213-M01_Kellgren-Lawrence.png,213,True,YES,
+IPD-000471,B06-P215-M01,B06-P215-M01_Gallbladder-Illustration.png,media/B06-P215-M01_Gallbladder-Illustration.png,215,True,YES,
+IPD-000476,B06-P217-M03,B06-P217-M03_Aplastic-Marrow-Illustration.png,media/B06-P217-M03_Aplastic-Marrow-Illustration.png,217,True,YES,
+IPD-000492,B06-P222-M01,B06-P222-M01_Thyroid-Histology-1.png,media/B06-P222-M01_Thyroid-Histology-1.png,222,True,YES,
+IPD-000492,B06-P222-M02,B06-P222-M02_Thyroid-Histology-2.png,media/B06-P222-M02_Thyroid-Histology-2.png,222,True,YES,
+IPD-000492,B06-P222-M03,B06-P222-M03_Thyroid-Histology-3.png,media/B06-P222-M03_Thyroid-Histology-3.png,222,True,YES,
+IPD-000527,B06-P237-M01,B06-P237-M01_LDL-Target-and-Statin-Chart.png,media/B06-P237-M01_LDL-Target-and-Statin-Chart.png,237,True,YES,
+IPD-000536,B06-P239-M01,B06-P239-M01_Trypanosoma-Image.png,media/B06-P239-M01_Trypanosoma-Image.png,239,True,YES,
+IPD-000717,MS-B07-P276-Q52-M03,MS-B07-P276-Q52-M03_FNAB_cytology.png,media/MS-B07-P276-Q52-M03_FNAB_cytology.png,276,True,YES,
+IPD-000776,MS-B08-P293-Q08-M01,MS-B08-P293-Q08-M01_Auer_rods_blood_smear.jpg,media/MS-B08-P293-Q08-M01_Auer_rods_blood_smear.jpg,293,True,YES,
+IPD-000788,MS-B08-P299-Q20-M01,MS-B08-P299-Q20-M01_Herpetic_whitlow_finger.jpg,media/MS-B08-P299-Q20-M01_Herpetic_whitlow_finger.jpg,299,True,YES,
