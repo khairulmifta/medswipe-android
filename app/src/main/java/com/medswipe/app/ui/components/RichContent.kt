@@ -72,11 +72,17 @@ fun RichTextContent(
 }
 
 @Composable
-fun StructuredContentBlocks(contentBlocksJson: String, highlightTermsJson: String = "[]") {
-    val blocks = remember(contentBlocksJson) {
+fun StructuredContentBlocks(
+    contentBlocksJson: String,
+    displayPhase: String,
+    highlightTermsJson: String = "[]",
+) {
+    val blocks = remember(contentBlocksJson, displayPhase) {
         runCatching {
             BankJson.json.decodeFromString(ListSerializer(BankContentBlock.serializer()), contentBlocksJson)
         }.getOrDefault(emptyList())
+            // Unassigned rich blocks are not shown, because a table/image may reveal an answer.
+            .filter { it.displayPhase == displayPhase }
     }
     if (blocks.isEmpty()) return
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
