@@ -38,6 +38,10 @@ data class QuestionEntity(
     val isActive: Boolean,
     val isPlayable: Boolean,
     val previewVisible: Boolean,
+    // Optional rich-content metadata; empty defaults preserve schema-v1 question banks.
+    val highlightTermsJson: String = "[]",
+    val contentBlocksJson: String = "[]",
+    val clinicalDataJson: String = "[]",
 ) {
     fun option(key: String): String = when (key) {
         "A" -> optionA; "B" -> optionB; "C" -> optionC; "D" -> optionD; "E" -> optionE
@@ -61,7 +65,24 @@ data class QuestionMediaEntity(
     val sourcePage: Int?,
     val description: String?,
     val sortOrder: Int,
+    val role: String = MediaRole.UNCLASSIFIED,
+    val displayPhase: String = MediaDisplayPhase.HIDDEN_UNTIL_CLASSIFIED,
 )
+
+object MediaRole {
+    const val QUESTION_STIMULUS = "QUESTION_STIMULUS"
+    const val OPTION_SUPPORT = "OPTION_SUPPORT"
+    const val ANSWER_EXPLANATION = "ANSWER_EXPLANATION"
+    const val REFERENCE = "REFERENCE"
+    const val UNCLASSIFIED = "UNCLASSIFIED"
+}
+
+object MediaDisplayPhase {
+    const val BEFORE_ANSWER = "BEFORE_ANSWER"
+    const val AFTER_ANSWER = "AFTER_ANSWER"
+    const val BOTH = "BOTH"
+    const val HIDDEN_UNTIL_CLASSIFIED = "HIDDEN_UNTIL_CLASSIFIED"
+}
 
 @Entity(tableName = "categories")
 data class CategoryEntity(
