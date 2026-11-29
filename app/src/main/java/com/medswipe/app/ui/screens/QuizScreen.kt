@@ -11,9 +11,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.BottomAppBar
+import androidx.compose.material3.Surface
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
@@ -229,34 +233,18 @@ fun QuizScreen(vm: QuizViewModel, onBack: () -> Unit, onFinished: (Long) -> Unit
                 onClick = vm::previous,
                 enabled = state.position > 0 && !state.loading,
             ) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Soal sebelumnya")
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "Soal sebelumnya")
             }
             TextButton(onClick = { showMap = true }) { Text("Peta soal") }
         },
         bottomBar = {
             if (!state.loading && state.items.isNotEmpty()) {
-                // Material 3 BottomAppBar applies navigation-bar insets. Do not add a second
-                // navigationBarsPadding() here; Scaffold consumes this bar's measured height.
-                BottomAppBar {
-                    Row(
-                        Modifier.fillMaxWidth().padding(horizontal = 4.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        OutlinedButton(
-                            onClick = { confirmFinish = true },
-                            modifier = Modifier.weight(1f).heightIn(min = 56.dp),
-                        ) {
-                            Text(if (state.sessionCompleted) "Hasil" else "Selesai")
-                        }
-                        Button(
-                            onClick = vm::next,
-                            enabled = state.answered && !state.sessionCompleted,
-                            modifier = Modifier.weight(1f).heightIn(min = 56.dp),
-                        ) {
-                            Text("Lanjut")
-                        }
-                    }
-                }
+                QuizActionBar(
+                    finishLabel = if (state.sessionCompleted) "Hasil" else "Selesai",
+                    nextEnabled = state.answered,
+                    onFinish = { confirmFinish = true },
+                    onNext = vm::next,
+                )
             }
         },
     ) { padding ->
@@ -314,7 +302,7 @@ private fun QuizBody(state: QuizUiState, modifier: Modifier, onSelect: (String) 
             "Soal ${state.position + 1} dari ${state.items.size} · ${Taxonomy.nameOf(q.categoryId)}",
             style = MaterialTheme.typography.labelLarge,
         )
-        RichTextContent(q.stem, q.highlightTermsJson)
+        RichTextContent(q.stem, q.highlightTermsJson, style = MaterialTheme.typography.bodyLarge)
         StructuredContentBlocks(
             contentBlocksJson = q.contentBlocksJson,
             displayPhase = MediaDisplayPhase.BEFORE_ANSWER,
@@ -343,7 +331,7 @@ private fun QuizBody(state: QuizUiState, modifier: Modifier, onSelect: (String) 
                 displayPhase = MediaDisplayPhase.AFTER_ANSWER,
                 highlightTermsJson = q.highlightTermsJson,
             )
-            ClinicalDataInterpretation(q.clinicalDataJson)
+            ClinicalDataInterpretation(q.clinicalDataJson, q.highlightTermsJson)
             QuestionMediaView(current.media, displayPhase = MediaDisplayPhase.AFTER_ANSWER)
             ReferenceLinks(q.referencesJson)
             if (!isCorrect) {
@@ -355,6 +343,32 @@ private fun QuizBody(state: QuizUiState, modifier: Modifier, onSelect: (String) 
             }
         } else if (state.sessionCompleted) {
             Text("Soal ini tidak dijawab pada sesi tersebut.", style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+}
+
+/**
+ * SELESAI / LANJUT: equal-width, >= 56dp tall. The Scaffold bottomBar slot does not consume insets, so
+ * the navigation-bar inset (gesture pill or 3-button bar, bottom and side in landscape) is applied
+ * exactly once, here. Scaffold then pads the content by this bar's measured height, so nothing overlaps.
+ * The bar has no fixed height, so large font scales or long labels grow it instead of clipping.
+ */
+@Composable
+private fun QuizActionBar(finishLabel: String, nextEnabled: Boolean, onFinish: () -> Unit, onNext: () -> Unit) {
+    Surface(tonalElevation = 3.dp, shadowElevation = 3.dp) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .windowInsetsPadding(WindowInsets.navigationBars)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            OutlinedButton(onClick = onFinish, modifier = Modifier.weight(1f).heightIn(min = 56.dp)) {
+                Text(finishLabel.uppercase(), textAlign = TextAlign.Center)
+            }
+            Button(onClick = onNext, enabled = nextEnabled, modifier = Modifier.weight(1f).heightIn(min = 56.dp)) {
+                Text("LANJUT", textAlign = TextAlign.Center)
+            }
         }
     }
 }

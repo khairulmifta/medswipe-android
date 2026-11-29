@@ -2,6 +2,7 @@ package com.medswipe.app.ui.components
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -17,7 +18,7 @@ import androidx.compose.ui.unit.dp
  * no emoji, image download, icon font, or runtime network dependency.
  */
 @Composable
-fun CategoryGlyph(code: String, modifier: Modifier = Modifier, tint: Color = Color(0xFF276749)) {
+fun CategoryGlyph(code: String, modifier: Modifier = Modifier, tint: Color = LocalContentColor.current) {
     Canvas(modifier.size(32.dp)) {
         val sx = size.width / 24f
         val sy = size.height / 24f
