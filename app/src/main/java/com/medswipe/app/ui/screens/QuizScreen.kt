@@ -3,19 +3,25 @@ package com.medswipe.app.ui.screens
 import android.os.SystemClock
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -36,15 +42,20 @@ import com.medswipe.app.data.bank.OPTION_KEYS
 import com.medswipe.app.data.bank.Taxonomy
 import com.medswipe.app.data.db.AnswerStatus
 import com.medswipe.app.data.db.ModeType
+import com.medswipe.app.data.db.MediaDisplayPhase
 import com.medswipe.app.data.db.SessionQuestionEntity
 import com.medswipe.app.data.db.SessionStatus
 import com.medswipe.app.data.prefs.AppSettings
 import com.medswipe.app.data.prefs.SettingsRepository
 import com.medswipe.app.data.repo.QuestionWithMedia
 import com.medswipe.app.data.repo.QuizRepository
+import com.medswipe.app.ui.components.ClinicalDataInterpretation
 import com.medswipe.app.ui.components.FeedbackBanner
 import com.medswipe.app.ui.components.OptionCard
 import com.medswipe.app.ui.components.OptionVisual
+import com.medswipe.app.ui.components.ReferenceLinks
+import com.medswipe.app.ui.components.RichTextContent
+import com.medswipe.app.ui.components.StructuredContentBlocks
 import com.medswipe.app.ui.components.QuestionMapGrid
 import com.medswipe.app.ui.components.QuestionMediaView
 import kotlinx.coroutines.channels.Channel
@@ -154,6 +165,14 @@ class QuizViewModel(
         }
     }
 
+    /** Navigate to the previous question without submitting another attempt. */
+    fun previous() {
+        val previousPosition = _state.value.position - 1
+        if (previousPosition >= 0) {
+            viewModelScope.launch { show(previousPosition) }
+        }
+    }
+
     /** Lanjut: next question; at the end jump to the first unanswered, else finish the session. */
     fun next() {
         val s = _state.value
@@ -206,14 +225,36 @@ fun QuizScreen(vm: QuizViewModel, onBack: () -> Unit, onFinished: (Long) -> Unit
         title = state.title,
         onBack = onBack,
         actions = {
+            IconButton(
+                onClick = vm::previous,
+                enabled = state.position > 0 && !state.loading,
+            ) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Soal sebelumnya")
+            }
             TextButton(onClick = { showMap = true }) { Text("Peta soal") }
         },
         bottomBar = {
             if (!state.loading && state.items.isNotEmpty()) {
-                Surface(tonalElevation = 3.dp) {
-                    Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextButton(onClick = { confirmFinish = true }) { Text(if (state.sessionCompleted) "Hasil" else "Selesai") }
-                        Button(onClick = vm::next, enabled = state.answered, modifier = Modifier.weight(1f)) { Text("Lanjut") }
+                // Material 3 BottomAppBar applies navigation-bar insets. Do not add a second
+                // navigationBarsPadding() here; Scaffold consumes this bar's measured height.
+                BottomAppBar {
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        OutlinedButton(
+                            onClick = { confirmFinish = true },
+                            modifier = Modifier.weight(1f).heightIn(min = 56.dp),
+                        ) {
+                            Text(if (state.sessionCompleted) "Hasil" else "Selesai")
+                        }
+                        Button(
+                            onClick = vm::next,
+                            enabled = state.answered && !state.sessionCompleted,
+                            modifier = Modifier.weight(1f).heightIn(min = 56.dp),
+                        ) {
+                            Text("Lanjut")
+                        }
                     }
                 }
             }
@@ -273,8 +314,13 @@ private fun QuizBody(state: QuizUiState, modifier: Modifier, onSelect: (String) 
             "Soal ${state.position + 1} dari ${state.items.size} · ${Taxonomy.nameOf(q.categoryId)}",
             style = MaterialTheme.typography.labelLarge,
         )
-        Text(q.stem, style = MaterialTheme.typography.bodyLarge)
-        QuestionMediaView(current.media)
+        RichTextContent(q.stem, q.highlightTermsJson)
+        StructuredContentBlocks(
+            contentBlocksJson = q.contentBlocksJson,
+            displayPhase = MediaDisplayPhase.BEFORE_ANSWER,
+            highlightTermsJson = q.highlightTermsJson,
+        )
+        QuestionMediaView(current.media, displayPhase = MediaDisplayPhase.BEFORE_ANSWER)
         OPTION_KEYS.forEach { key ->
             val visual = when {
                 !answered -> OptionVisual.NEUTRAL
@@ -290,13 +336,21 @@ private fun QuizBody(state: QuizUiState, modifier: Modifier, onSelect: (String) 
             if (!isCorrect) Text("Jawaban benar: ${q.correctOption}", fontWeight = FontWeight.Bold)
             q.explanation?.let {
                 Text("Pembahasan", style = MaterialTheme.typography.titleMedium)
-                Text(it, style = MaterialTheme.typography.bodyMedium)
+                RichTextContent(it, q.highlightTermsJson)
             }
+            StructuredContentBlocks(
+                contentBlocksJson = q.contentBlocksJson,
+                displayPhase = MediaDisplayPhase.AFTER_ANSWER,
+                highlightTermsJson = q.highlightTermsJson,
+            )
+            ClinicalDataInterpretation(q.clinicalDataJson)
+            QuestionMediaView(current.media, displayPhase = MediaDisplayPhase.AFTER_ANSWER)
+            ReferenceLinks(q.referencesJson)
             if (!isCorrect) {
                 HorizontalDivider()
                 Text("Alasan per opsi", style = MaterialTheme.typography.titleMedium)
                 OPTION_KEYS.forEach { key ->
-                    q.optionExplanation(key)?.let { Text("$key. $it", style = MaterialTheme.typography.bodyMedium) }
+                    q.optionExplanation(key)?.let { RichTextContent("$key. $it", q.highlightTermsJson) }
                 }
             }
         } else if (state.sessionCompleted) {
