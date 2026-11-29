@@ -1,0 +1,44 @@
+MEDSWIPE V2 — IMPLEMENT NON-BANK IMPROVEMENTS
+
+Work in repository khairulmifta/medswipe-android.
+Use source branch feature/medswipe-android-mvp as base and implementation branch:
+feature/medswipe-v2-implementation
+
+Read:
+- docs/MedSwipe_Guideline_Pembuatan_Aplikasi.docx
+- docs/MedSwipe_V2_UI_PROGRESS_MEDIA_SPEC.md
+- CLAUDE_IMPLEMENTATION_PROMPT.txt
+- current Kotlin source, Room entities/DAOs/migrations, importer and tests.
+
+The user explicitly deferred bank question updates while four verification workers prepare additional questions.
+
+ABSOLUTE DO NOT TOUCH:
+- data/question-bank/questions_verified_344.json
+- data/question-bank/questions_staging_223.json
+- data/master_question_bank_803.xlsx
+- existing question IDs, stems, options, keys, explanations, categories, tags
+- existing duplicate records
+
+Implement the V2 features in the specification:
+1. Justified question and explanation text; left-aligned options.
+2. Optional exact phrase bolding through optional highlight_terms metadata, without modifying current question JSON.
+3. Actual structured table UI and safe backward-compatible text fallback.
+4. Optional clinical data interpretation table; use only explicitly supplied observed values, units and reference ranges.
+5. Media role/display phase support. Use a separate audited media_roles.json; do not infer from filenames or reveal unclassified media before answers.
+6. Previous question arrow in top bar; preserve selected answer and session order.
+7. Wider equal-weight SELESAI/LANJUT actions, correctly inset above Android navigation system UI.
+8. Persistent per-category unique-question progress based on answered questions in NORMAL sessions only. No static counters; use Room history and survive force-close/restart.
+9. Consistent one-color non-emoji outline category icons.
+10. Safe external reference links below explanations.
+11. Flag cross-question references for future content correction; do not edit questions now.
+
+Before implementation, inspect actual existing source and tests. Preserve architecture and current verified/staging isolation. Use safe Room migration if schema changes; never delete session/attempt history. Maintain offline-first operation and idempotent imports.
+
+Work in small coherent commits. Add/adjust unit tests and media-role manifest validation. Run:
+- ./gradlew testDebugUnitTest
+- ./gradlew lintDebug
+- ./gradlew assembleDebug
+
+Open a Pull Request from feature/medswipe-v2-implementation to feature/medswipe-android-mvp or main only after checking the repo branch workflow. Do not merge it automatically.
+
+At completion, report the exact files changed, migration details, tests/lint results, APK artifact path, and remaining limitations. Do not say a build passed unless you ran it and it passed.
