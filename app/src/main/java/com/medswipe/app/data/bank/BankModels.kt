@@ -52,6 +52,26 @@ data class BankQuestion(
 }
 
 @Serializable
+data class BankContentBlock(
+    val type: String,
+    val text: String? = null,
+    val caption: String? = null,
+    val headers: List<String> = emptyList(),
+    val rows: List<List<String>> = emptyList(),
+    @SerialName("media_ref") val mediaRef: String? = null,
+)
+
+@Serializable
+data class BankClinicalData(
+    val parameter: String,
+    @SerialName("observed_value") val observedValue: String? = null,
+    val unit: String? = null,
+    @SerialName("reference_range") val referenceRange: String? = null,
+    val interpretation: String? = null,
+    @SerialName("reference_note") val referenceNote: String? = null,
+)
+
+@Serializable
 data class BankMedia(
     @SerialName("media_ref") val mediaRef: String,
     val filename: String,
