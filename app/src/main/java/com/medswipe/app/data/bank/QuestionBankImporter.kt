@@ -7,6 +7,10 @@ import com.medswipe.app.data.db.ImportMetaEntity
 import com.medswipe.app.data.db.MedSwipeDatabase
 import com.medswipe.app.data.db.QuestionEntity
 import com.medswipe.app.data.db.QuestionMediaEntity
+import com.medswipe.app.data.db.MediaRole
+import com.medswipe.app.data.db.MediaDisplayPhase
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.JsonElement
@@ -30,6 +34,19 @@ class DirectoryBankSource(private val root: File) : BankSource {
     override fun mediaPaths(): Set<String> =
         (File(root, "media").listFiles() ?: emptyArray()).filter { it.isFile }.map { "media/${it.name}" }.toSet()
 }
+
+@Serializable
+private data class MediaRoleManifest(val mappings: List<MediaRoleEntry> = emptyList())
+
+@Serializable
+private data class MediaRoleEntry(
+    @SerialName("question_id") val questionId: String,
+    @SerialName("media_ref") val mediaRef: String,
+    val filename: String? = null,
+    val role: String,
+    @SerialName("display_phase") val displayPhase: String,
+    @SerialName("evidence") val evidence: String? = null,
+)
 
 sealed interface ImportResult {
     data class Success(val verifiedPlayable: Int, val staging: Int, val skipped: Boolean) : ImportResult
@@ -56,7 +73,12 @@ class QuestionBankImporter(
         } catch (e: Exception) {
             return ImportResult.Failure(listOf("Bank soal tidak dapat dibaca: ${e.message}"))
         }
-        val hash = sha256(verifiedText + "\u0000" + stagingText)
+        val rolesText = runCatching { source.readText(MEDIA_ROLES_PATH) }.getOrDefault("{\"mappings\":[]}")
+        val roles = runCatching {
+            BankJson.json.decodeFromString(MediaRoleManifest.serializer(), rolesText).mappings
+                .associateBy { mediaRoleKey(it.questionId, it.mediaRef, it.filename) }
+        }.getOrDefault(emptyMap())
+        val hash = sha256(verifiedText + "\u0000" + stagingText + "\u0000" + rolesText)
         val qDao = db.questionDao()
         if (!force && db.metaDao().get(META_HASH) == hash && qDao.countAll() > 0) {
             return ImportResult.Success(qDao.countPlayable(), qDao.countStaging(), skipped = true)
@@ -90,6 +112,12 @@ class QuestionBankImporter(
                     sourcePage = m.sourcePage,
                     description = m.description,
                     sortOrder = i,
+                    role = roles[mediaRoleKey(q.id, m.mediaRef, m.filename)]?.role
+                        ?.takeIf { it in setOf(MediaRole.QUESTION_STIMULUS, MediaRole.OPTION_SUPPORT, MediaRole.ANSWER_EXPLANATION, MediaRole.REFERENCE) }
+                        ?: MediaRole.UNCLASSIFIED,
+                    displayPhase = roles[mediaRoleKey(q.id, m.mediaRef, m.filename)]?.displayPhase
+                        ?.takeIf { it in setOf(MediaDisplayPhase.BEFORE_ANSWER, MediaDisplayPhase.AFTER_ANSWER, MediaDisplayPhase.BOTH) }
+                        ?: MediaDisplayPhase.HIDDEN_UNTIL_CLASSIFIED,
                 )
             }
         }
@@ -136,11 +164,18 @@ class QuestionBankImporter(
             isActive = true,
             isPlayable = !staging && PlayabilityRules.isPlayable(q, fromVerifiedBank = true, availableMedia = media),
             previewVisible = staging && PlayabilityRules.isPreviewVisible(q, media),
+            highlightTermsJson = BankJson.json.encodeToString(ListSerializer(String.serializer()), q.highlightTerms),
+            contentBlocksJson = BankJson.json.encodeToString(ListSerializer(BankContentBlock.serializer()), q.contentBlocks),
+            clinicalDataJson = BankJson.json.encodeToString(ListSerializer(BankClinicalData.serializer()), q.clinicalData),
         )
     }
 
     companion object {
         const val META_HASH = "bank_sha256"
+        const val MEDIA_ROLES_PATH = "media_roles.json"
+
+        private fun mediaRoleKey(questionId: String, mediaRef: String, filename: String?): String =
+            questionId + "::" + mediaRef + "::" + (filename ?: "")
 
         fun sha256(text: String): String =
             MessageDigest.getInstance("SHA-256").digest(text.toByteArray(Charsets.UTF_8))
