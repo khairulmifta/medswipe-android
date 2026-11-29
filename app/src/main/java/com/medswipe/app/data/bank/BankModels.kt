@@ -62,6 +62,7 @@ data class BankContentBlock(
     val headers: List<String> = emptyList(),
     val rows: List<List<String>> = emptyList(),
     @SerialName("media_ref") val mediaRef: String? = null,
+    @SerialName("display_phase") val displayPhase: String? = null,
 )
 
 @Serializable
