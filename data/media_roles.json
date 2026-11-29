@@ -48,6 +48,15 @@
       "evidence": "Adrenal cortex zonation diagram is explanatory reference, not an image the user must interpret before answering."
     },
     {
+      "question_id": "IPD-000414",
+      "media_ref": "B05-P199-M01",
+      "filename": "B05-P199-M01_Hypertension-Classification.jpeg",
+      "role": "ANSWER_EXPLANATION",
+      "display_phase": "AFTER_ANSWER",
+      "verified_role": true,
+      "evidence": "PDF page 199: the hypertension classification chart is shown with the question asking for the patient's category and contains the category thresholds; delay it until after answering to avoid revealing the classification."
+    },
+    {
       "question_id": "IPD-000421",
       "media_ref": "B06-P201-M01",
       "filename": "B06-P201-M01_OWL-cell.png",
@@ -73,6 +82,15 @@
       "display_phase": "AFTER_ANSWER",
       "verified_role": true,
       "evidence": "Biliary/gallbladder illustration is reference material for the explanation."
+    },
+    {
+      "question_id": "IPD-000472",
+      "media_ref": "B06-P215-M02",
+      "filename": "B06-P215-M02_GERD-Q-Form.jpeg",
+      "role": "ANSWER_EXPLANATION",
+      "display_phase": "AFTER_ANSWER",
+      "verified_role": true,
+      "evidence": "PDF page 215: the GerdQ form is a scoring/reference aid accompanying the question asking for the probability associated with score 9; the score-to-probability mapping can reveal the answer."
     },
     {
       "question_id": "IPD-000476",
@@ -127,6 +145,15 @@
       "display_phase": "HIDDEN_UNTIL_CLASSIFIED",
       "verified_role": false,
       "evidence": "The supplied file visually depicts Winterbottom sign, while source page 239 asks what is found under microscopy. The image association appears mismatched; do not reveal before answer or treat it as a valid answer image."
+    },
+    {
+      "question_id": "IPD-000561",
+      "media_ref": "MS-B07-P248-Q90-M01",
+      "filename": "MS-B07-P248-Q90-M01_Gottrons_papules.jpg",
+      "role": "QUESTION_STIMULUS",
+      "display_phase": "BEFORE_ANSWER",
+      "verified_role": true,
+      "evidence": "PDF page 248: the stem explicitly reports Gottron's papules, and the associated image depicts Gottron's papules as the diagnostic visual stimulus."
     },
     {
       "question_id": "IPD-000717",

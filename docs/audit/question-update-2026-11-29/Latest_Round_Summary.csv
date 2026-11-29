@@ -1,0 +1,16 @@
+Indicator,Value,Notes
+Baseline production bank,344,Bank VERIFIED sebelum batch terbaru
+Assigned records,223,Seluruh record memiliki final status; NEEDS_REVIEW tersisa 0
+VERIFIED,84,Termasuk satu item medis VERIFIED yang tidak quiz-ready
+AMBIGUOUS,101,Ditahan; tidak dipaksa menjadi satu kunci
+SOURCE_CONFLICT,33,Ditahan karena konflik/kekurangan sumber
+UNREADABLE,5,Tidak dapat dibaca sebagai soal lengkap
+New quiz-ready additions,78,84 VERIFIED dikurangi 6 yang dikecualikan oleh QC Master
+Verified but excluded,6,Missing media; invalid option; exact duplicates; answer conflict
+Updated production bank,422,344 baseline + 78 additions
+Exact duplicate pairs,3,Secondary duplicate records excluded
+Near-duplicate candidate pairs,36,Flagged but retained
+Cross-bank answer conflict,1,IPD-000237 versus IPD-000471; adjudication required
+New media role mappings,3,2 AFTER_ANSWER and 1 BEFORE_ANSWER
+New records retained on hold,142,139 unresolved and 3 verified-not-quiz-ready
+Old unrelated hold records retained,228,Existing hold records not part of latest 223

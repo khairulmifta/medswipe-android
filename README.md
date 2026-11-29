@@ -22,12 +22,17 @@ tools/validate_question_bank.py   Stand-alone JSON/media validator (used in CI)
 ```
 
 `data/` is used directly as the asset source (`question-bank/*.json`, `media/*`, `media_manifest.csv`);
-`master_question_bank_803.xlsx` is excluded from the APK.
+`master_question_bank_422.xlsx` (audit workbook) is excluded from the APK.
 
 ## Data rules enforced in code
 
 - Only `VERIFIED` questions from the verified bank are playable, graded, counted in statistics and used for review-wrong.
-- The 223 staging questions are imported with `correctOption`/explanations `null`, `isPlayable = false`.
+- `data/question-bank/questions_verified.json` holds the production bank: **422** VERIFIED questions (344 + 78 added on
+  2026-11-29). 421 are playable; IPD-000536 stays out until its image is classified.
+- `questions_staging_223.json` keeps all 223 staging records unchanged. 78 of them were promoted to VERIFIED: an ID in
+  both files is imported only as the VERIFIED copy, and the validator accepts that only when
+  `docs/audit/question-update-2026-11-29/Latest_Round_Status_223.csv` records it as `ADDED_TO_QUIZ_BANK` with the same key.
+- The remaining 145 staging questions are imported with `correctOption`/explanations `null`, `isPlayable = false`.
   The "Soal Dalam Review" screen shows stem + options only and never grades. `source_answer_raw` is not imported.
 - UNREADABLE, not-preview-eligible, or missing-required-media staging items are hidden from preview and shown only in the admin review list.
 - IDs (`IPD-xxxxxx`) and source metadata are kept unchanged.

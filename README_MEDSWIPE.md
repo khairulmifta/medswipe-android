@@ -4,11 +4,13 @@ Repository bootstrap for the MedSwipe Android MVP.
 
 ## Included data
 
-- `data/question-bank/questions_verified_344.json`: 344 verified, quiz-eligible questions.
-- `data/question-bank/questions_staging_223.json`: 223 complete-stem MCQs awaiting medical verification. Do not grade these or expose their answer keys.
+- `data/question-bank/questions_verified.json`: 422 verified, quiz-eligible questions (updated 2026-11-29; was 344).
+- `data/question-bank/questions_staging_223.json`: 223 complete-stem MCQs awaiting medical verification. Do not grade these or expose their answer keys. 78 of these IDs are now also in the verified bank (promoted); the app imports only their verified copy.
 - `data/media/`: 37 image assets used by questions.
-- `data/media_manifest.csv`: mapping from question IDs to media assets.
-- `data/master_question_bank_803.xlsx`: audit master for all 803 extracted records. This is not a runtime asset.
+- `data/media_manifest.csv`: mapping from question IDs to media assets (20 references).
+- `data/media_roles.json`: audited before/after-answer display phase for each media reference.
+- `data/master_question_bank_422.xlsx`: latest audit master workbook (verification register, quiz-ready sheet, hold queue, media manifest, round audit sheets). This is not a runtime asset.
+- `docs/audit/question-update-2026-11-29/`: round status, production exclusions, duplicate audit, summary and media manifest for the latest update.
 - `docs/MedSwipe_Guideline_Pembuatan_Aplikasi.docx`: product and technical specification.
 - `CLAUDE_IMPLEMENTATION_PROMPT.txt`: implementation brief for Claude Code.
 

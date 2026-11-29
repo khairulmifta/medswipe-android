@@ -25,15 +25,19 @@ PATTERNS = [
     (r"\bprevious\s+(question|case)\b|\bsame\s+(patient|case)\s+as\b", "Refers to another question (EN)"),
 ]
 COMPILED = [(re.compile(p, re.IGNORECASE), why) for p, why in PATTERNS]
-BANKS = (("VERIFIED", "questions_verified_344.json"), ("STAGING", "questions_staging_223.json"))
+BANKS = (("VERIFIED", "questions_verified.json"), ("STAGING", "questions_staging_223.json"))
 
 
 def scan(data_dir):
     findings = []
+    seen_ids = set()
     for bank, name in BANKS:
         with open(os.path.join(data_dir, "question-bank", name), encoding="utf-8") as fh:
             questions = json.load(fh).get("questions", [])
         for q in questions:
+            if q.get("id") in seen_ids:
+                continue  # staging copy of a question promoted to VERIFIED: report the verified copy only
+            seen_ids.add(q.get("id"))
             fields = [("question", q.get("question") or "")]
             fields += [(f"option_{k}", v or "") for k, v in sorted((q.get("options") or {}).items())]
             for field, text in fields:

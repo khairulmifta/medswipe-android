@@ -162,8 +162,10 @@ class MigrationAndNavigationTest {
         try {
             importInto(db)
             val dao = db.questionDao()
-            val before = listOf("IPD-000223", "IPD-000353", "IPD-000421", "IPD-000492", "IPD-000717", "IPD-000776", "IPD-000788")
-            val after = listOf("IPD-000292", "IPD-000331", "IPD-000372", "IPD-000468", "IPD-000471", "IPD-000476", "IPD-000527")
+            val before = listOf("IPD-000223", "IPD-000353", "IPD-000421", "IPD-000492", "IPD-000717", "IPD-000776", "IPD-000788",
+                "IPD-000561") // added 2026-11-29: Gottron's papules stimulus
+            val after = listOf("IPD-000292", "IPD-000331", "IPD-000372", "IPD-000468", "IPD-000471", "IPD-000476", "IPD-000527",
+                "IPD-000414", "IPD-000472") // added 2026-11-29: hypertension chart, GerdQ form
             before.forEach { id ->
                 val m = dao.mediaFor(id)
                 assertTrue(id, m.isNotEmpty() && m.all { it.displayPhase == MediaDisplayPhase.BEFORE_ANSWER })

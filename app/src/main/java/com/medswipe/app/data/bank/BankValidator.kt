@@ -15,9 +15,19 @@ class BankValidator(private val availableMedia: Set<String>) {
         checkFile("verified", verified, errors) { q, e -> checkVerified(q, e) }
         checkFile("staging", staging, errors) { q, e -> checkStaging(q, e) }
 
-        val overlap = verified.questions.map { it.id }.toSet() intersect staging.questions.map { it.id }.toSet()
-        if (overlap.isNotEmpty()) errors += "ID muncul di verified dan staging: ${overlap.sorted().take(10)}"
+        // An ID present in both files is a staging record that has since been promoted to VERIFIED.
+        // That is only allowed because the verified copy has already passed every verified-bank check
+        // above (status, A-E key, explanations, required media). The staging copy is never imported
+        // (see promotedIds / QuestionBankImporter), so it can neither overwrite nor be graded.
+        // tools/validate_question_bank.py additionally requires each promotion to be recorded as
+        // ADDED_TO_QUIZ_BANK with the same key in the round-status audit.
         return errors
+    }
+
+    companion object {
+        /** IDs in both banks: the VERIFIED copy wins and the staging copy is skipped at import. */
+        fun promotedIds(verified: BankFile, staging: BankFile): Set<String> =
+            verified.questions.map { it.id }.toSet() intersect staging.questions.map { it.id }.toSet()
     }
 
     private fun checkFile(

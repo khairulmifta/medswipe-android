@@ -5,9 +5,9 @@ Implementation branch: `feature/medswipe-v2-implementation`
 
 ## Scope freeze
 Question-bank updates are explicitly deferred until the four medical-verification workers return. Do not edit or replace:
-- `data/question-bank/questions_verified_344.json`
+- `data/question-bank/questions_verified.json` (was `questions_verified_344.json`; 422 questions since 2026-11-29)
 - `data/question-bank/questions_staging_223.json`
-- `data/master_question_bank_803.xlsx`
+- `data/master_question_bank_422.xlsx` (was `master_question_bank_803.xlsx`)
 - question stems/options/keys/explanations/IDs
 - duplicate policy (the user accepts repeated questions)
 

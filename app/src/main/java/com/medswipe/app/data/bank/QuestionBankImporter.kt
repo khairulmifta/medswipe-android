@@ -103,12 +103,15 @@ class QuestionBankImporter(
         val errors = BankValidator(media).validate(verified, staging)
         if (errors.isNotEmpty()) return ImportResult.Failure(errors)
 
+        // Staging records promoted to VERIFIED are skipped so the graded copy is never overwritten.
+        val promoted = BankValidator.promotedIds(verified, staging)
+        val activeStaging = staging.questions.filter { it.id !in promoted }
         val questionRows = verified.questions.map {
             toEntity(it, fromVerifiedBank = true, media, roles)
-        } + staging.questions.map {
+        } + activeStaging.map {
             toEntity(it, fromVerifiedBank = false, media, roles)
         }
-        val mediaRows = (verified.questions + staging.questions).flatMap { q ->
+        val mediaRows = (verified.questions + activeStaging).flatMap { q ->
             q.media.mapIndexed { i, m ->
                 QuestionMediaEntity(
                     questionId = q.id,

@@ -14,13 +14,16 @@ OPTIONS = ["A", "B", "C", "D", "E"]
 CATEGORIES = {"CARDIO", "PULMO", "GASTRO", "NEPHRO", "ENDO", "HEME", "INFECT", "RHEUM", "ALLERGY", "GERI", "OTHER"}
 STATUSES = {"VERIFIED", "NEEDS_REVIEW", "AMBIGUOUS", "SOURCE_CONFLICT", "UNREADABLE"}
 ID_RE = re.compile(r"^IPD-\d{6}$")
-EXPECTED = {"verified": 344, "staging": 223, "media": 37}
+EXPECTED = {"verified": 422, "staging": 223, "media": 37}
+BANK_FILES = (("verified", "questions_verified.json"), ("staging", "questions_staging_223.json"))
+# Audit of the latest verification round: the only accepted evidence that a staging ID was promoted.
+ROUND_STATUS = os.path.join("docs", "audit", "question-update-2026-11-29", "Latest_Round_Status_223.csv")
 
 
 def main(data_dir: str) -> int:
     errors = []
     banks = {}
-    for kind, name in (("verified", "questions_verified_344.json"), ("staging", "questions_staging_223.json")):
+    for kind, name in BANK_FILES:
         path = os.path.join(data_dir, "question-bank", name)
         try:
             with open(path, encoding="utf-8") as fh:
@@ -48,9 +51,9 @@ def main(data_dir: str) -> int:
             e = []
             if not ID_RE.match(qid):
                 e.append("bad id")
-            if qid in all_ids:
-                e.append(f"duplicate id (also in {all_ids[qid]})")
-            all_ids[qid] = kind
+            if qid in all_ids.get(kind, set()):
+                e.append("duplicate id within bank")
+            all_ids.setdefault(kind, set()).add(qid)
             opts = q.get("options") or {}
             if sorted(opts) != OPTIONS or any(not (opts.get(k) or "").strip() for k in OPTIONS):
                 e.append("options must be exactly non-empty A-E")
@@ -97,6 +100,7 @@ def main(data_dir: str) -> int:
         errors.append(f"media_manifest.csv does not match JSON media refs: {sorted(manifest ^ refs)[:10]}")
 
     errors.extend(validate_media_roles(data_dir, banks))
+    errors.extend(validate_promotions(data_dir, banks))
 
     counts = {k: len(v["questions"]) for k, v in banks.items()}
     print(f"verified={counts['verified']} staging={counts['staging']} media_files={len(media_files)} media_refs={len(refs)}")
@@ -104,6 +108,37 @@ def main(data_dir: str) -> int:
         print("ERROR", err)
     print("RESULT:", "VALID" if not errors else f"{len(errors)} error(s)")
     return 0 if not errors else 1
+
+
+def validate_promotions(data_dir, banks):
+    """An ID may appear in both banks only if it is a documented promotion: the round-status audit
+    lists it as worker VERIFIED + ADDED_TO_QUIZ_BANK with the same answer key as the verified copy.
+    The app then imports only the verified copy (BankValidator.promotedIds)."""
+    verified = {q["id"]: q for q in banks["verified"]["questions"]}
+    overlap = sorted(verified.keys() & {q["id"] for q in banks["staging"]["questions"]})
+    if not overlap:
+        return []
+    audit_path = os.path.join(data_dir, "..", ROUND_STATUS)
+    if not os.path.exists(audit_path):
+        return [f"{len(overlap)} id(s) in both banks but no round-status audit at {ROUND_STATUS}: {overlap[:10]}"]
+    with open(audit_path, encoding="utf-8-sig") as fh:
+        audit = {r["final_id"]: r for r in csv.DictReader(fh)}
+    errors = []
+    for qid in overlap:
+        r = audit.get(qid)
+        if r is None:
+            errors.append(f"{qid}: in both banks but not in round-status audit")
+        elif r.get("worker_status") != "VERIFIED" or r.get("master_disposition") != "ADDED_TO_QUIZ_BANK":
+            errors.append(f"{qid}: in both banks but audit says {r.get('worker_status')}/{r.get('master_disposition')}")
+        elif r.get("correct_answer") != verified[qid].get("correct_answer"):
+            errors.append(f"{qid}: audit key {r.get('correct_answer')} != verified key {verified[qid].get('correct_answer')}")
+    added = {k for k, r in audit.items() if r.get("master_disposition") == "ADDED_TO_QUIZ_BANK"}
+    missing = sorted(added - verified.keys())
+    if missing:
+        errors.append(f"audit marks ADDED_TO_QUIZ_BANK but missing from verified bank: {missing[:10]}")
+    print(f"promoted staging->verified (staging copy not imported): {len(overlap)}; active staging: "
+          f"{len(banks['staging']['questions']) - len(overlap)}")
+    return errors
 
 
 ROLE_PHASE = {
