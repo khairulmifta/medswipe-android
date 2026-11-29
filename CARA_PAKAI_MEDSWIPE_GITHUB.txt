@@ -1,0 +1,281 @@
+PANDUAN PAKAI — MEDSWIPE GITHUB STARTER
+Versi 1.0 | 29 November 2026
+
+TUJUAN
+Panduan ini menjelaskan cara memasukkan paket MedSwipe ke repository GitHub pribadi, menghubungkan repository dengan Claude Code, meminta Claude membangun Android MVP, dan mengambil APK hasil build.
+
+REKOMENDASI
+Gunakan GitHub Desktop di Windows agar folder dan isi ZIP tersusun benar. Jangan mengunggah file ZIP starter sebagai satu file ke root repository. ZIP harus diekstrak terlebih dahulu, lalu ISINYA disalin ke folder repository lokal.
+
+============================================================
+A. FILE YANG DISIAPKAN
+============================================================
+
+1. MedSwipe_GitHub_Starter_v1.zip
+   Paket utama yang berisi data dan instruksi proyek.
+
+2. Isi paket starter:
+   - README_MEDSWIPE.md
+   - CLAUDE_IMPLEMENTATION_PROMPT.txt
+   - GITHUB_FIRST_TASK_PROMPT.txt
+   - .gitignore
+   - docs/MedSwipe_Guideline_Pembuatan_Aplikasi.docx
+   - data/question-bank/questions_verified_344.json
+   - data/question-bank/questions_staging_223.json
+   - data/master_question_bank_803.xlsx
+   - data/media_manifest.csv
+   - data/media/ (37 aset gambar)
+
+3. Tidak perlu memasukkan PDF soal asli 55 MB ke repository atau ke aset aplikasi.
+   PDF tetap disimpan sebagai arsip sumber pribadi untuk audit soal.
+
+============================================================
+B. BUAT REPOSITORY PRIVATE DI GITHUB
+============================================================
+
+1. Buka https://github.com dan login ke akun Anda.
+2. Klik tanda + di kanan atas, lalu pilih New repository. Bisa juga buka:
+   https://github.com/new
+3. Isi:
+   Repository name : medswipe-android
+   Description    : Offline-first Android Internal Medicine Quiz App
+   Visibility     : Private
+4. Pilih Add a README file agar repository memiliki commit awal.
+5. Untuk .gitignore pilih None. Paket MedSwipe sudah menyertakan .gitignore.
+6. Jangan pilih license dulu.
+7. Klik Create repository.
+8. Biarkan halaman repository terbuka.
+
+HASIL YANG DIHARAPKAN:
+Anda memiliki repository private dengan alamat seperti:
+https://github.com/USERNAME/medswipe-android
+Ganti USERNAME dengan username GitHub Anda.
+
+============================================================
+C. INSTALL DAN LOGIN GITHUB DESKTOP
+============================================================
+
+1. Buka https://desktop.github.com/
+2. Download dan install GitHub Desktop untuk Windows.
+3. Jalankan GitHub Desktop.
+4. Pilih Sign in to GitHub.com.
+5. Browser akan terbuka. Login dan izinkan GitHub Desktop.
+6. Kembali ke GitHub Desktop setelah proses login selesai.
+
+============================================================
+D. CLONE REPOSITORY KE KOMPUTER
+============================================================
+
+1. Di GitHub Desktop pilih File > Clone Repository.
+2. Pilih tab GitHub.com.
+3. Cari repository medswipe-android yang baru dibuat.
+4. Pilih repository tersebut.
+5. Pada Local Path, pilih lokasi yang mudah ditemukan, misalnya:
+   C:\Users\NAMA\Documents\GitHub
+6. Klik Clone.
+7. Setelah selesai, pilih Repository > Show in Explorer untuk membuka folder lokal.
+
+Folder repository lokal akan menjadi tempat semua file MedSwipe disimpan.
+
+============================================================
+E. EKSTRAK DAN MASUKKAN ISI STARTER ZIP
+============================================================
+
+1. Download MedSwipe_GitHub_Starter_v1.zip dari percakapan ChatGPT.
+2. Di Windows File Explorer, cari file ZIP tersebut.
+3. Klik kanan > Extract All... > Extract.
+4. Buka folder hasil ekstraksi.
+5. Pastikan Anda melihat file/folder seperti:
+   README_MEDSWIPE.md
+   CLAUDE_IMPLEMENTATION_PROMPT.txt
+   GITHUB_FIRST_TASK_PROMPT.txt
+   .gitignore
+   docs
+   data
+6. Masuk ke folder hasil ekstraksi, lalu pilih SEMUA ISINYA.
+   Jangan hanya menyalin folder hasil ekstraksi luarnya.
+7. Copy semua isi tersebut ke folder repository lokal medswipe-android.
+8. Jika Windows bertanya apakah README.md bawaan repository perlu diganti, pilih jangan ganti/Keep existing. README_MEDSWIPE.md adalah file konteks tambahan dan harus tetap disimpan.
+9. Pastikan struktur akhirnya seperti ini:
+
+   medswipe-android/
+   |-- README.md
+   |-- README_MEDSWIPE.md
+   |-- CLAUDE_IMPLEMENTATION_PROMPT.txt
+   |-- GITHUB_FIRST_TASK_PROMPT.txt
+   |-- .gitignore
+   |-- docs/
+   |   `-- MedSwipe_Guideline_Pembuatan_Aplikasi.docx
+   `-- data/
+       |-- master_question_bank_803.xlsx
+       |-- media_manifest.csv
+       |-- media/
+       `-- question-bank/
+           |-- questions_verified_344.json
+           `-- questions_staging_223.json
+
+10. Jangan menaruh semua file di dalam satu folder bersarang tambahan seperti:
+    medswipe-android/MedSwipe_GitHub_Starter_v1/README_MEDSWIPE.md
+    File dan folder harus berada langsung pada root repository sesuai struktur di atas.
+11. Jangan menyalin ZIP starter ke repository setelah diekstrak. Cukup simpan ZIP sebagai backup di luar repository.
+
+============================================================
+F. COMMIT DAN PUSH FILE KE GITHUB
+============================================================
+
+1. Buka GitHub Desktop.
+2. Pastikan repository yang aktif adalah medswipe-android.
+3. GitHub Desktop akan menampilkan file baru di tab Changes.
+4. Periksa daftar file. Pastikan data/, docs/, prompt, README_MEDSWIPE.md, dan .gitignore terlihat.
+5. Pada Summary, isi:
+   Add MedSwipe question bank and project handoff
+6. Klik Commit to main.
+7. Setelah commit selesai, klik Push origin di bagian atas.
+8. Tunggu sampai proses push selesai.
+9. Klik Repository > View on GitHub.
+10. Periksa bahwa folder data, docs, dan file prompt terlihat di halaman repository.
+
+Jika file tidak muncul di GitHub setelah commit, periksa apakah Push origin sudah dilakukan.
+
+============================================================
+G. HUBUNGKAN REPOSITORY DENGAN CLAUDE CODE
+============================================================
+
+1. Buka https://claude.ai/code
+2. Login ke akun Claude.
+3. Mulai sesi Claude Code di web.
+4. Pilih opsi untuk menghubungkan GitHub jika belum terhubung.
+5. Ikuti halaman authorization GitHub untuk memasang/mengizinkan Claude GitHub App.
+6. Saat memilih repository yang boleh diakses, pilih Only select repositories bila opsi tersedia.
+7. Pilih medswipe-android saja.
+8. Selesaikan instalasi/authorization dan kembali ke Claude Code.
+9. Pilih repository medswipe-android.
+10. Pilih branch main sebagai sumber awal.
+11. Pastikan Claude dapat melihat README_MEDSWIPE.md, docs/, data/, dan dua file prompt.
+
+Catatan: nama tombol dapat sedikit berbeda sesuai tampilan dan versi layanan. Berikan akses hanya pada repository yang diperlukan. Jangan membagikan password atau personal access token lewat chat.
+
+============================================================
+H. MULAI TUGAS CLAUDE
+============================================================
+
+Di repository lokal maupun repository GitHub, file berikut sudah tersedia:
+GITHUB_FIRST_TASK_PROMPT.txt
+
+1. Buka file tersebut.
+2. Salin seluruh teksnya.
+3. Tempel ke sesi Claude Code yang sudah membuka repository medswipe-android.
+4. Kirim sebagai instruksi kerja pertama.
+5. Claude harus membaca README_MEDSWIPE.md, dokumen guideline, dan CLAUDE_IMPLEMENTATION_PROMPT.txt sebelum mengubah kode.
+
+Instruksi tambahan yang disarankan untuk dikirim bersama prompt:
+
+"Kerjakan perubahan pada branch baru bernama feature/medswipe-android-mvp. Jangan mengubah main secara langsung. Setelah validasi dan build, buat Pull Request berisi ringkasan perubahan, hasil test, dan status APK. Jangan mengklaim build berhasil apabila assembleDebug belum sukses."
+
+Tugas yang diharapkan dari Claude:
+- Memeriksa struktur dan integritas file.
+- Memvalidasi dua JSON dan manifest media.
+- Membuat proyek Android native Kotlin + Jetpack Compose + Material 3.
+- Menyiapkan Room Database dan importer data.
+- Memasukkan 344 soal VERIFIED ke mode kuis utama.
+- Memasukkan 223 soal staging ke mode preview terpisah tanpa penilaian.
+- Menghubungkan aset media.
+- Membuat layar utama, kategori, kuis, feedback, pembahasan, hasil, statistik, dan review salah.
+- Menambahkan test, lint, dan workflow GitHub Actions.
+- Menjalankan ./gradlew assembleDebug.
+
+PENTING UNTUK DATA:
+- 344 soal VERIFIED boleh dinilai dalam mode kuis normal.
+- 223 soal staging hanya untuk preview/review; jangan tampilkan kunci, jangan nilai benar/salah, dan jangan masukkan ke statistik.
+- Pertahankan seluruh ID soal dan halaman sumber.
+- Jangan mengarang gambar yang hilang atau kunci yang belum diverifikasi.
+- master_question_bank_803.xlsx adalah arsip audit, bukan aset runtime.
+- Jangan memasukkan PDF asli 55 MB ke aplikasi.
+
+============================================================
+I. REVIEW PULL REQUEST DAN AMBIL APK
+============================================================
+
+1. Setelah Claude selesai, buka repository GitHub.
+2. Buka tab Pull requests.
+3. Buka Pull Request yang dibuat Claude.
+4. Periksa ringkasan perubahan dan hasil test.
+5. Pastikan perubahan yang diminta sudah sesuai. Bila perlu, minta Claude memperbaiki sebelum merge.
+6. Jika sudah sesuai, klik Merge pull request.
+7. Buka tab Actions.
+8. Pilih workflow Android CI yang berjalan setelah perubahan digabung.
+9. Buka run terbaru.
+10. Pastikan statusnya sukses/green check.
+11. Cari bagian Artifacts pada halaman run.
+12. Download artifact APK, lalu ekstrak ZIP artifact jika hasil unduhan berbentuk ZIP.
+13. Temukan file app-debug.apk.
+14. Pindahkan APK ke ponsel Android dan instal untuk pengujian.
+
+Jika workflow belum dibuat atau belum menghasilkan artifact, minta Claude memperbaiki workflow dan menjalankan build ulang. Jangan menganggap source code sama dengan APK yang sudah berhasil dibuat.
+
+============================================================
+J. MEMPERBARUI BANK SOAL DI KEMUDIAN HARI
+============================================================
+
+Jika ChatGPT menghasilkan JSON soal baru yang sudah VERIFIED:
+1. Simpan salinan JSON versi sebelumnya sebagai backup di luar direktori aktif.
+2. Minta ChatGPT membuat JSON gabungan terbaru dan memvalidasi ID unik serta skema.
+3. Ganti file questions_verified_344.json dengan file gabungan terbaru, lalu gunakan nama stabil:
+   data/question-bank/questions_verified.json
+   atau sepakati nama baru dengan Claude dan perbarui importer.
+4. Jangan mengganti file staging dengan file verified.
+5. Buka GitHub Desktop, periksa Changes.
+6. Commit dengan pesan, misalnya:
+   Update verified MedSwipe question bank
+7. Push origin.
+8. Minta Claude menjalankan import test dan build APK baru.
+
+Jangan mengubah ID soal yang sudah pernah ada. Pastikan soal baru tidak menduplikasi soal lama.
+
+============================================================
+K. MASALAH UMUM
+============================================================
+
+1. Folder data/docs tidak terlihat di GitHub:
+   Pastikan file sudah di-copy ke folder repository lokal, di-commit, lalu di-push.
+
+2. Semua file masuk ke folder bersarang:
+   Pindahkan isi folder tersebut ke root repository, lalu commit dan push kembali.
+
+3. Claude tidak melihat repository:
+   Periksa apakah Claude GitHub App sudah diizinkan mengakses repository medswipe-android. Refresh daftar repository atau ulangi authorization.
+
+4. Build gagal:
+   Kirim log error lengkap kepada Claude dan minta perbaikan. Jangan menghapus dependency atau mengubah konfigurasi secara acak.
+
+5. APK tidak ditemukan:
+   Periksa apakah assembleDebug berhasil. Jika build dijalankan lewat GitHub Actions, pastikan workflow mengunggah APK sebagai artifact.
+
+6. File sensitif:
+   Jangan commit local.properties, file .env berisi secret, password, API key, signing key, keystore, atau token akses.
+
+============================================================
+L. LINK RESMI
+============================================================
+
+GitHub: https://github.com
+Create repository: https://github.com/new
+GitHub Desktop: https://desktop.github.com/
+GitHub Desktop documentation: https://docs.github.com/en/desktop
+Claude Code web: https://claude.ai/code
+Claude Code on the web documentation: https://code.claude.com/docs/en/claude-code-on-the-web
+
+CHECKLIST SELESAI
+[ ] Repository medswipe-android sudah Private.
+[ ] GitHub Desktop sudah login.
+[ ] Repository sudah di-clone ke komputer.
+[ ] Isi starter ZIP sudah diekstrak dan disalin pada root repository.
+[ ] File/folder data/, docs/, prompt, dan .gitignore sudah terlihat.
+[ ] Semua perubahan sudah di-commit dan di-push.
+[ ] Claude Code sudah mendapat akses ke medswipe-android.
+[ ] GITHUB_FIRST_TASK_PROMPT.txt sudah dikirim ke Claude.
+[ ] Claude sudah membuat Android project dan Pull Request.
+[ ] Build/test sudah berhasil.
+[ ] APK debug sudah diunduh dan diuji pada ponsel.
+
+AKHIR PANDUAN
