@@ -167,6 +167,53 @@ class DatabaseImportAndQuizTest {
         assertEquals(restarted, repo.activeSession(null)!!.id)
     }
 
+    @Test fun categoryProgressCountsUniqueNormalAnswersAndSurvivesDatabaseReopen() = runBlocking<Unit> {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val databaseName = "medswipe-progress-${System.nanoTime()}.db"
+        var persistentDb = Room.databaseBuilder(context, MedSwipeDatabase::class.java, databaseName)
+            .allowMainThreadQueries()
+            .build()
+
+        try {
+            val persistentImporter = QuestionBankImporter(persistentDb, TestData.source)
+            val importResult = persistentImporter.importIfNeeded()
+            assertTrue(importResult.toString(), importResult is ImportResult.Success)
+
+            val persistentRepo = QuizRepository(persistentDb, random = Random(7))
+            val sessionId = persistentRepo.startNormalSession("CARDIO")
+            val firstId = persistentRepo.sessionOrder(sessionId).first()
+            val firstQuestion = persistentDb.questionDao().byId(firstId)!!
+            val wrongOption = OPTION_KEYS.first { it != firstQuestion.correctOption }
+            persistentRepo.submitAnswer(sessionId, firstId, wrongOption, 1000)
+
+            val afterNormalAnswer = persistentRepo.observeCategoryOptions().first()
+                .first { it.code == "CARDIO" }
+            assertEquals(1, afterNormalAnswer.answeredCount)
+            assertTrue(afterNormalAnswer.questionCount > 1)
+
+            // Answering the same item again in a REVIEW_WRONG session must not add progress.
+            val reviewId = persistentRepo.startReviewFromSession(sessionId)
+            persistentRepo.submitAnswer(reviewId, firstId, firstQuestion.correctOption!!, 500)
+            val afterReview = persistentRepo.observeCategoryOptions().first()
+                .first { it.code == "CARDIO" }
+            assertEquals(1, afterReview.answeredCount)
+
+            persistentDb.close()
+            persistentDb = Room.databaseBuilder(context, MedSwipeDatabase::class.java, databaseName)
+                .allowMainThreadQueries()
+                .build()
+
+            val reopenedRepo = QuizRepository(persistentDb)
+            val afterReopen = reopenedRepo.observeCategoryOptions().first()
+                .first { it.code == "CARDIO" }
+            assertEquals(1, afterReopen.answeredCount)
+            assertEquals(afterNormalAnswer.questionCount, afterReopen.questionCount)
+        } finally {
+            persistentDb.close()
+            context.deleteDatabase(databaseName)
+        }
+    }
+
     @Test fun corruptBankFailsWithoutCrash() = runBlocking<Unit> {
         val broken = object : com.medswipe.app.data.bank.BankSource {
             override fun readText(path: String) = "{ not json"
