@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "description": "Audited display-phase assignments based on the Master question record and source PDF. Unmapped media remains hidden.",
+  "mappings": [
+    {
+      "question_id": "IPD-000223",
+      "media_ref": "B03_P102_Q35_media01",
+      "filename": "B03_P102_Q35_media01.jpg",
+      "role": "QUESTION_STIMULUS",
+      "display_phase": "BEFORE_ANSWER",
+      "verified_role": true,
+      "evidence": "PDF page 102 stem explicitly asks interpretation of the FNAB micrograph shown."
+    },
+    {
+      "question_id": "IPD-000292",
+      "media_ref": "B05-P168-M02_SOFA-Scoring-Table",
+      "filename": "B05-P168-M02_SOFA-Scoring-Table.jpeg",
+      "role": "ANSWER_EXPLANATION",
+      "display_phase": "AFTER_ANSWER",
+      "verified_role": true,
+      "evidence": "Scoring reference table can disclose the criteria needed for the answer."
+    },
+    {
+      "question_id": "IPD-000331",
+      "media_ref": "B05-P175-M01_OA-RA-Comparison-Table",
+      "filename": "B05-P175-M01_OA-RA-Comparison-Table.jpeg",
+      "role": "ANSWER_EXPLANATION",
+      "display_phase": "AFTER_ANSWER",
+      "verified_role": true,
+      "evidence": "Comparative OA/RA reference table supports explanation and may reveal diagnostic distinctions."
+    },
+    {
+      "question_id": "IPD-000353",
+      "media_ref": "B05-P180-M01_Larva-Micrograph",
+      "filename": "B05-P180-M01_Larva-Micrograph.png",
+      "role": "QUESTION_STIMULUS",
+      "display_phase": "BEFORE_ANSWER",
+      "verified_role": true,
+      "evidence": "Source question refers to larvae seen in the supplied stool micrograph."
+    },
+    {
+      "question_id": "IPD-000372",
+      "media_ref": "B05-P186-M01_Adrenal-Cortex-Zones",
+      "filename": "B05-P186-M01_Adrenal-Cortex-Zones.jpeg",
+      "role": "ANSWER_EXPLANATION",
+      "display_phase": "AFTER_ANSWER",
+      "verified_role": true,
+      "evidence": "Adrenal cortex zonation diagram is explanatory reference, not an image the user must interpret before answering."
+    },
+    {
+      "question_id": "IPD-000421",
+      "media_ref": "B06-P201-M01",
+      "filename": "B06-P201-M01_OWL-cell.png",
+      "role": "QUESTION_STIMULUS",
+      "display_phase": "BEFORE_ANSWER",
+      "verified_role": true,
+      "evidence": "Source question explicitly refers to the illustrated OWL-eye cell on the cytology specimen."
+    },
+    {
+      "question_id": "IPD-000468",
+      "media_ref": "B06-P213-M01",
+      "filename": "B06-P213-M01_Kellgren-Lawrence.png",
+      "role": "ANSWER_EXPLANATION",
+      "display_phase": "AFTER_ANSWER",
+      "verified_role": true,
+      "evidence": "Kellgren-Lawrence grading scale is a reference scale used to explain the grading."
+    },
+    {
+      "question_id": "IPD-000471",
+      "media_ref": "B06-P215-M01",
+      "filename": "B06-P215-M01_Gallbladder-Illustration.png",
+      "role": "ANSWER_EXPLANATION",
+      "display_phase": "AFTER_ANSWER",
+      "verified_role": true,
+      "evidence": "Biliary/gallbladder illustration is reference material for the explanation."
+    },
+    {
+      "question_id": "IPD-000476",
+      "media_ref": "B06-P217-M03",
+      "filename": "B06-P217-M03_Aplastic-Marrow-Illustration.png",
+      "role": "ANSWER_EXPLANATION",
+      "display_phase": "AFTER_ANSWER",
+      "verified_role": true,
+      "evidence": "Aplastic anemia morphology/criteria illustration is explanatory reference material."
+    },
+    {
+      "question_id": "IPD-000492",
+      "media_ref": "B06-P222-M01",
+      "filename": "B06-P222-M01_Thyroid-Histology-1.png",
+      "role": "QUESTION_STIMULUS",
+      "display_phase": "BEFORE_ANSWER",
+      "verified_role": true,
+      "evidence": "Thyroid histology is part of the question's visual diagnostic stimulus."
+    },
+    {
+      "question_id": "IPD-000492",
+      "media_ref": "B06-P222-M02",
+      "filename": "B06-P222-M02_Thyroid-Histology-2.png",
+      "role": "QUESTION_STIMULUS",
+      "display_phase": "BEFORE_ANSWER",
+      "verified_role": true,
+      "evidence": "Second histology panel belongs to the question's diagnostic image set."
+    },
+    {
+      "question_id": "IPD-000492",
+      "media_ref": "B06-P222-M03",
+      "filename": "B06-P222-M03_Thyroid-Histology-3.png",
+      "role": "QUESTION_STIMULUS",
+      "display_phase": "BEFORE_ANSWER",
+      "verified_role": true,
+      "evidence": "Third histology panel belongs to the question's diagnostic image set."
+    },
+    {
+      "question_id": "IPD-000527",
+      "media_ref": "B06-P237-M01",
+      "filename": "B06-P237-M01_LDL-Target-and-Statin-Chart.png",
+      "role": "ANSWER_EXPLANATION",
+      "display_phase": "AFTER_ANSWER",
+      "verified_role": true,
+      "evidence": "LDL target/statin chart is a reference table that can reveal the target regimen."
+    },
+    {
+      "question_id": "IPD-000536",
+      "media_ref": "B06-P239-M01",
+      "filename": "B06-P239-M01_Trypanosoma-Image.png",
+      "role": "UNCLASSIFIED",
+      "display_phase": "HIDDEN_UNTIL_CLASSIFIED",
+      "verified_role": false,
+      "evidence": "The supplied file visually depicts Winterbottom sign, while source page 239 asks what is found under microscopy. The image association appears mismatched; do not reveal before answer or treat it as a valid answer image."
+    },
+    {
+      "question_id": "IPD-000717",
+      "media_ref": "MS-B07-P276-Q52-M03",
+      "filename": "MS-B07-P276-Q52-M03_FNAB_cytology.png",
+      "role": "QUESTION_STIMULUS",
+      "display_phase": "BEFORE_ANSWER",
+      "verified_role": true,
+      "evidence": "Source stem refers to the supplied FNAB cytology micrograph."
+    },
+    {
+      "question_id": "IPD-000776",
+      "media_ref": "MS-B08-P293-Q08-M01",
+      "filename": "MS-B08-P293-Q08-M01_Auer_rods_blood_smear.jpg",
+      "role": "QUESTION_STIMULUS",
+      "display_phase": "BEFORE_ANSWER",
+      "verified_role": true,
+      "evidence": "Source stem explicitly describes the Auer rods visible in the blood smear image."
+    },
+    {
+      "question_id": "IPD-000788",
+      "media_ref": "MS-B08-P299-Q20-M01",
+      "filename": "MS-B08-P299-Q20-M01_Herpetic_whitlow_finger.jpg",
+      "role": "QUESTION_STIMULUS",
+      "display_phase": "BEFORE_ANSWER",
+      "verified_role": true,
+      "evidence": "Source stem asks the user to interpret the finger lesion shown."
+    }
+  ]
+}
